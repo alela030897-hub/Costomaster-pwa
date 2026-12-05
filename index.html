@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#7f1d1d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Pastas Caramel" />
   <title>Pastas Caramel — Costos y Márgenes</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="192x192" href="./icon-192.png" />
   <style>
     :root {
       --bg: #140c0d;
@@ -197,7 +204,7 @@
       <nav class="tabs" id="mainTabs">
         <button type="button" class="tab-btn active" data-tab="recetas">Recetas y Costos</button>
         <button type="button" class="tab-btn" data-tab="insumos">Lista Maestra de Insumos</button>
-        <button type="button" class="tab-btn" data-tab="respaldo">Respaldo y Uso</button>
+        <button type="button" class="tab-btn" data-tab="respaldo">Respaldo y App</button>
       </nav>
     </header>
 
@@ -417,12 +424,18 @@
         </div>
 
         <div class="card">
-          <h2>Uso en Celular</h2>
-          <p class="sub">Notas rápidas para producción y consulta en el teléfono:</p>
+          <h2>Instalar como App (PWA)</h2>
+          <p class="sub">Subí <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code> y <code>icon-512.png</code> a la raíz de GitHub Pages.</p>
+
+          <div class="actions" style="margin-bottom:10px;">
+            <button type="button" class="btn btn-primary" id="instalarPwaBtn">Instalar app en este dispositivo</button>
+          </div>
+          <p id="pwaEstado" style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;"></p>
+
           <ul style="padding-left:18px; color:var(--muted); font-size:0.86rem; line-height:1.6; margin:0;">
             <li>Mantené desactivado <strong>Sitio para computadora</strong> en Chrome.</li>
-            <li>Si ya tenías la app instalada antes, borrala o recargá la página para ver el tema rojo de Pastas Caramel.</li>
-            <li>Guardá un respaldo JSON antes de borrar datos del navegador.</li>
+            <li>En Android (Chrome): abrí la URL HTTPS, tocá los tres puntos (<code>⋮</code>) y elegí <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.</li>
+            <li>Si ya tenías una instalación vieja, borrala y volvé a instalar desde la pestaña normal del navegador.</li>
           </ul>
         </div>
       </div>
@@ -431,7 +444,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'pastas_caramel_costos_v2';
+      const STORAGE_KEY = 'pastas_caramel_costos_v4';
 
       const DEFAULT_STATE = {
         marca: {
@@ -522,6 +535,7 @@
       }
 
       let state = loadState();
+      let deferredPrompt = null;
 
       function saveState() {
         try {
@@ -738,7 +752,8 @@
           lines.push('• Precio sugerido (' + margen + '% margen / ' + comision + '% com.): ' + fmtMoney(precioSugerido));
           lines.push('• Ganancia neta: ' + fmtMoney(gananciaUnidad) + '/u. | ' + fmtMoney(gananciaTanda) + ' tanda');
         }
-        document.getElementById('resumenTexto').value = lines.join('\n');
+        document.getElementById('resumenTexto').value = lines.join('
+');
       }
 
       function renderRecetaForm() {
@@ -1070,8 +1085,9 @@
             sug
           ]);
         });
-        const csv = rows.map(function (row) { return row.join(';'); }).join('\n');
-        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const csv = rows.map(function (row) { return row.join(';'); }).join('
+');
+        const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
@@ -1079,6 +1095,33 @@
         a.click();
         URL.revokeObjectURL(url);
         document.getElementById('respaldoEstado').textContent = 'CSV exportado.';
+      });
+
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        window.addEventListener('load', function () {
+          navigator.serviceWorker.register('./sw.js').catch(function () {});
+        });
+      }
+
+      window.addEventListener('beforeinstallprompt', function (e) {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById('pwaEstado').textContent = 'Instalador listo. Tocá "Instalar app en este dispositivo".';
+      });
+
+      document.getElementById('instalarPwaBtn').addEventListener('click', function () {
+        const statusEl = document.getElementById('pwaEstado');
+        if (deferredPrompt) {
+          deferredPrompt.prompt();
+          deferredPrompt.userChoice.then(function (choice) {
+            statusEl.textContent = choice.outcome === 'accepted'
+              ? '¡App de Pastas Caramel instalada!'
+              : 'Instalación cancelada.';
+            deferredPrompt = null;
+          });
+        } else {
+          statusEl.textContent = 'Si no aparece el cartel, abrí el menú (⋮) de Chrome y elegí "Instalar aplicación" o "Agregar a la pantalla principal".';
+        }
       });
 
       renderMarca();
