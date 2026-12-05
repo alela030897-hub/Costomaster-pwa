@@ -1,4 +1,4 @@
-const CACHE_NAME = 'pastas-caramel-v4';
+const CACHE_NAME = 'pastas-caramel-v3';
 const ASSETS = [
   './',
   './index.html',
