@@ -444,7 +444,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'pastas_caramel_costos_v4';
+      const STORAGE_KEY = 'pastas_caramel_costos_v5';
 
       const DEFAULT_STATE = {
         marca: {
@@ -518,7 +518,7 @@
 
       function loadState() {
         try {
-          const raw = localStorage.getItem(STORAGE_KEY);
+          const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('pastas_caramel_costos_v4');
           if (!raw) return cloneDefault();
           const parsed = JSON.parse(raw);
           if (!Array.isArray(parsed.insumos) || !Array.isArray(parsed.recetas) || parsed.recetas.length === 0) {
@@ -752,8 +752,7 @@
           lines.push('• Precio sugerido (' + margen + '% margen / ' + comision + '% com.): ' + fmtMoney(precioSugerido));
           lines.push('• Ganancia neta: ' + fmtMoney(gananciaUnidad) + '/u. | ' + fmtMoney(gananciaTanda) + ' tanda');
         }
-        document.getElementById('resumenTexto').value = lines.join('
-');
+        document.getElementById('resumenTexto').value = lines.join(String.fromCharCode(10));
       }
 
       function renderRecetaForm() {
@@ -1085,9 +1084,8 @@
             sug
           ]);
         });
-        const csv = rows.map(function (row) { return row.join(';'); }).join('
-');
-        const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
+        const csv = rows.map(function (row) { return row.join(';'); }).join(String.fromCharCode(10));
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
