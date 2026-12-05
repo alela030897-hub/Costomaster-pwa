@@ -2,11 +2,11 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#7f1d1d" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="Pastas Caramel" />
   <title>Pastas Caramel — Costos y Márgenes</title>
   <link rel="manifest" href="./manifest.json" />
@@ -191,6 +191,56 @@
       border: 1px solid rgba(248, 113, 113, 0.4);
     }
     .badge-ok { color: #86efac; font-size: 0.82rem; }
+  
+    body{padding:12px 12px 150px}
+    .container{max-width:720px}
+    .topbar{flex-wrap:nowrap;margin-bottom:12px}
+    .menu-btn{width:44px;height:44px;flex:none;border-radius:12px;border:1px solid var(--border);background:var(--card-2);color:var(--text);font-size:1.4rem;cursor:pointer}
+    .dock{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#1a0d0f;border-top:1px solid var(--border);padding-bottom:env(safe-area-inset-bottom)}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:0;max-width:720px;margin:0 auto}
+    .tab-btn{border:0;border-top:3px solid transparent;border-radius:0;background:transparent;padding:16px 8px;font-size:.95rem}
+    .tab-btn.active{background:rgba(239,68,68,.14);color:#fff;border-top-color:var(--accent-bright)}
+    .live-bar{display:none;width:100%;max-width:720px;margin:0 auto;padding:10px 16px;align-items:center;justify-content:space-between;gap:12px;background:var(--card);border:0;border-bottom:1px solid var(--border);color:var(--text);cursor:pointer;text-align:left}
+    .live-bar span{display:block;font-size:.72rem;color:var(--muted)}
+    .live-bar strong{font-size:1.05rem;color:var(--ok)}
+    .field{margin-bottom:12px}
+    .head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+    .hero{margin-bottom:14px}
+    .hero-label{font-size:.85rem;color:var(--muted)}
+    .hero-val{font-size:2.4rem;font-weight:800;color:var(--ok);line-height:1.15}
+    .hero-val.small{font-size:1.6rem}
+    .note{font-size:.8rem;color:var(--muted);margin:0 0 10px}
+    .kv{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border)}
+    .kv:last-child{border-bottom:0}
+    details.card summary{cursor:pointer;font-weight:700;list-style:none;display:flex;justify-content:space-between}
+    details.card summary::-webkit-details-marker{display:none}
+    details.card summary::after{content:'+'}
+    details.card[open] summary::after{content:'\2212'}
+    details.card[open] summary{margin-bottom:12px}
+    input,select,textarea{font-size:1rem}
+    button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--accent-bright);outline-offset:2px}
+    @media (max-width:640px){
+      table.stack,table.stack tbody{display:block}
+      table.stack thead{display:none}
+      table.stack tr{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:10px;margin-bottom:10px}
+      table.stack td{display:block;border:0;padding:0}
+      table.stack td::before{content:attr(data-label);display:block;font-size:.74rem;color:var(--muted);margin-bottom:3px}
+      table.stack td.num{text-align:left}
+      table.stack td.span2{grid-column:1/3}
+      table.stack td.end{text-align:right}
+      table.stack td.end::before{content:none}
+    }
+  
+    :root{color-scheme:light;--bg:#ffffff;--card:#fbf3f3;--card-2:#ffffff;--text:#2a1215;--muted:#6b4a4d;--accent:#b91c1c;--accent-bright:#dc2626;--ok:#15803d;--warn:#b45309;--danger:#b91c1c;--border:#e7cfd1}
+    .topbar{background:#fbf3f3}
+    .brand-title{color:var(--accent)}
+    .btn-ok{background:#e8f6ec;color:#166534;border-color:#9fd4ad}
+    .btn-danger{background:#fdecec;color:#991b1b;border-color:#f1a9a9}
+    .alert{background:#fff4dc;color:#7a4a05}
+    .pill{background:#fdecec;color:#991b1b;border-color:#f1a9a9}
+    .badge-ok{color:#166534}
+    .dock{background:#ffffff}
+    .tab-btn.active{background:#fdecec;color:var(--accent);border-top-color:var(--accent)}
   </style>
 </head>
 <body>
@@ -199,247 +249,145 @@
       <div>
         <span class="brand-badge">Edición Establecimiento</span>
         <h1 class="brand-title" id="brandTitleDisplay">Pastas Caramel</h1>
-        <p class="brand-sub" id="brandSubDisplay">Pastas frescas desde 1986 • San Isidro y Tigre</p>
+        <p class="brand-sub" id="brandSubDisplay"></p>
       </div>
-      <nav class="tabs" id="mainTabs">
-        <button type="button" class="tab-btn active" data-tab="recetas">Recetas y Costos</button>
-        <button type="button" class="tab-btn" data-tab="insumos">Lista Maestra de Insumos</button>
-        <button type="button" class="tab-btn" data-tab="respaldo">Respaldo y App</button>
-      </nav>
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Más opciones: marca, respaldo e instalación">&#8942;</button>
     </header>
-
-    <section id="tab-recetas" class="panel active">
-      <div class="grid-2">
-        <div>
-          <div class="card">
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
-              <div>
-                <h2>Receta / Presentación</h2>
-                <p class="sub" style="margin:0;">Elegí o guardá una preparación y ajustá cantidades o envase.</p>
-              </div>
-              <span class="pill" id="recetaStatus">Guardado automático</span>
-            </div>
-
-            <div class="row">
-              <div>
-                <label for="recetaSelect">Recetas guardadas</label>
-                <select id="recetaSelect"></select>
-              </div>
-              <div>
-                <label for="recetaNombre">Nombre de la receta</label>
-                <input type="text" id="recetaNombre" />
-              </div>
-              <div>
-                <label for="recetaUnidades">Unidades / bandejas por tanda</label>
-                <input type="number" id="recetaUnidades" min="1" step="1" value="10" />
-              </div>
-            </div>
-
-            <div class="actions" style="margin-bottom:14px;">
-              <button type="button" class="btn btn-primary" id="guardarRecetaBtn">Guardar cambios</button>
-              <button type="button" class="btn" id="nuevaRecetaBtn">Nueva receta</button>
-              <button type="button" class="btn btn-danger" id="eliminarRecetaBtn">Eliminar</button>
-            </div>
-
-            <h3 style="font-size:0.95rem; margin: 12px 0 8px;">Ingredientes de la tanda</h3>
-            <div style="overflow-x:auto;">
-              <table>
-                <thead>
-                  <tr>
-                    <th style="width:42%;">Insumo maestro</th>
-                    <th style="width:22%;">Cantidad</th>
-                    <th class="num" style="width:20%;">Subtotal</th>
-                    <th style="width:16%;">Acción</th>
-                  </tr>
-                </thead>
-                <tbody id="ingredientesBody"></tbody>
-              </table>
-            </div>
-
-            <div class="actions">
-              <button type="button" class="btn btn-ok" id="agregarIngredienteBtn">+ Agregar ingrediente</button>
-            </div>
-          </div>
-
-          <div class="card">
-            <h2>Envase / Bandeja y Parámetros Comerciales</h2>
-            <p class="sub">Elegí un envase de la Lista Maestra o cargá el costo unitario.</p>
-
-            <div class="row">
-              <div>
-                <label for="envaseInsumoSelect">Envase en Lista Maestra</label>
-                <select id="envaseInsumoSelect"></select>
-              </div>
-              <div>
-                <label for="envaseUnitarioInput">Costo envase por unidad ($)</label>
-                <input type="number" id="envaseUnitarioInput" min="0" step="1" value="0" />
-              </div>
-            </div>
-
-            <div class="row">
-              <div>
-                <label for="comisionInput">Comisión de venta (%)</label>
-                <input type="number" id="comisionInput" min="0" max="99" step="0.5" value="0" />
-              </div>
-              <div>
-                <label for="margenDeseadoInput">Margen neto deseado (%)</label>
-                <input type="number" id="margenDeseadoInput" min="0" max="99" step="1" value="45" />
-              </div>
-              <div>
-                <label for="precioManualInput">Precio venta manual ($)</label>
-                <input type="number" id="precioManualInput" min="0" step="50" placeholder="Opcional" />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          <div class="card">
-            <h2>Resumen de Costos y Margen</h2>
-            <p class="sub">Calculado en tiempo real según tu Lista Maestra.</p>
-
-            <div class="kpi-grid">
-              <div class="kpi">
-                <div class="kpi-label">Total insumos tanda</div>
-                <div class="kpi-val" id="kpiTotalInsumos">$0</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Costo base unitario</div>
-                <div class="kpi-val" id="kpiCostoUnitario">$0</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Precio sugerido</div>
-                <div class="kpi-val ok" id="kpiPrecioSugerido">$0</div>
-              </div>
-              <div class="kpi">
-                <div class="kpi-label">Ganancia neta tanda</div>
-                <div class="kpi-val ok" id="kpiGananciaTanda">$0</div>
-              </div>
-            </div>
-
-            <div class="kpi" style="margin-bottom:12px;">
-              <div class="kpi-label">Ganancia neta por unidad</div>
-              <div class="kpi-val ok" id="kpiGananciaUnidad">$0</div>
-            </div>
-
-            <div class="kpi" id="simuladorBox" style="display:none; border-color: var(--accent-bright);">
-              <div class="kpi-label">Simulación con precio manual</div>
-              <div id="simuladorDetalle" style="font-size:0.88rem; margin-top:6px; line-height:1.45;"></div>
-            </div>
-
-            <div class="alert" id="alertaPorcentaje">
-              La suma de comisión y margen deseado debe ser menor al 100%.
-            </div>
-
-            <div class="actions">
-              <button type="button" class="btn btn-primary" id="copiarResumenBtn">Copiar resumen WhatsApp</button>
-              <span class="badge-ok" id="copiadoMsg"></span>
-            </div>
-
-            <textarea id="resumenTexto" rows="8" readonly style="margin-top:12px; font-size:0.82rem; color:#f3d8da;"></textarea>
-          </div>
-        </div>
-      </div>
-    </section>
 
     <section id="tab-insumos" class="panel">
       <div class="card">
-        <h2>Lista Maestra de Insumos y Envases</h2>
-        <p class="sub">Si editás un precio o presentación, se actualizan los cálculos en las recetas.</p>
-
+        <h2>Insumos</h2>
+        <p class="sub">Cargá lo que comprás y a qué precio. Si cambia un precio, las recetas se actualizan solas.</p>
+        <table class="stack">
+          <thead><tr><th>Insumo o envase</th><th>Precio ($)</th><th>Cantidad</th><th>Unidad</th><th class="num">Costo por unidad</th><th>Acción</th></tr></thead>
+          <tbody id="insumosMasterBody"></tbody>
+        </table>
+      </div>
+      <details class="card">
+        <summary>Agregar insumo</summary>
+        <div class="field"><label for="nuevoInsumoNombre">Nombre del insumo o envase</label><input type="text" id="nuevoInsumoNombre" placeholder="Ej: Bandeja pasta fresca (x100)" /></div>
         <div class="row">
-          <div>
-            <label for="nuevoInsumoNombre">Nombre del insumo o envase</label>
-            <input type="text" id="nuevoInsumoNombre" placeholder="Ej: Bandeja pasta fresca (x100)" />
-          </div>
-          <div>
-            <label for="nuevoInsumoPrecio">Precio de compra ($)</label>
-            <input type="number" id="nuevoInsumoPrecio" min="0" step="10" placeholder="25000" />
-          </div>
-          <div>
-            <label for="nuevoInsumoCantidad">Cantidad del paquete</label>
-            <input type="number" id="nuevoInsumoCantidad" min="0.001" step="any" placeholder="100" />
-          </div>
-          <div>
-            <label for="nuevoInsumoUnidad">Unidad</label>
-            <select id="nuevoInsumoUnidad">
-              <option value="un">un</option>
-              <option value="g">g</option>
-              <option value="ml">ml</option>
-            </select>
-          </div>
+          <div><label for="nuevoInsumoPrecio">Precio de compra ($)</label><input type="number" id="nuevoInsumoPrecio" min="0" step="10" placeholder="25000" /></div>
+          <div><label for="nuevoInsumoCantidad">Cantidad del paquete</label><input type="number" id="nuevoInsumoCantidad" min="0.001" step="any" placeholder="100" /></div>
+          <div><label for="nuevoInsumoUnidad">Unidad</label><select id="nuevoInsumoUnidad"><option value="un">un</option><option value="g">g</option><option value="ml">ml</option></select></div>
         </div>
+        <button type="button" class="btn btn-primary" id="agregarInsumoBtn">Agregar insumo</button>
+      </details>
+    </section>
 
-        <div class="actions" style="margin-bottom:16px;">
-          <button type="button" class="btn btn-primary" id="agregarInsumoBtn">+ Agregar a Lista Maestra</button>
-          <button type="button" class="btn" id="restaurarDemoBtn">Restaurar ejemplo Caramel</button>
+    <section id="tab-recetas" class="panel active">
+      <div class="card">
+        <div class="head"><h2>Receta</h2><span class="pill" id="recetaStatus">Guardado automático</span></div>
+        <div class="field"><label for="recetaSelect">Recetas guardadas</label><select id="recetaSelect"></select></div>
+        <div class="field"><label for="recetaNombre">Nombre de la receta</label><input type="text" id="recetaNombre" /></div>
+        <div class="row">
+          <div><label for="recetaUnidades">Unidades por tanda</label><input type="number" id="recetaUnidades" min="1" step="1" value="10" /></div>
+          <div><label for="margenDeseadoInput">Margen que querés (%)</label><input type="number" id="margenDeseadoInput" min="0" max="99" step="1" value="45" /></div>
         </div>
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="guardarRecetaBtn">Guardar cambios</button>
+          <button type="button" class="btn" id="nuevaRecetaBtn">Nueva receta</button>
+          <button type="button" class="btn btn-danger" id="eliminarRecetaBtn">Eliminar</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Ingredientes de la tanda</h2>
+        <table class="stack">
+          <thead><tr><th style="width:42%;">Insumo</th><th style="width:22%;">Cantidad</th><th class="num" style="width:20%;">Subtotal</th><th style="width:16%;">Acción</th></tr></thead>
+          <tbody id="ingredientesBody"></tbody>
+        </table>
+        <div class="actions"><button type="button" class="btn btn-ok" id="agregarIngredienteBtn">+ Agregar ingrediente</button></div>
+      </div>
+      <details class="card">
+        <summary>Opciones avanzadas</summary>
+        <p class="sub">Envase, comisión y un precio de prueba. Si no las tocás, todo se calcula igual.</p>
+        <div class="row">
+          <div><label for="envaseInsumoSelect">Envase de la lista de insumos</label><select id="envaseInsumoSelect"></select></div>
+          <div><label for="envaseUnitarioInput">Costo del envase por unidad ($)</label><input type="number" id="envaseUnitarioInput" min="0" step="1" value="0" /></div>
+        </div>
+        <div class="row">
+          <div><label for="comisionInput">Comisión de venta (%)</label><input type="number" id="comisionInput" min="0" max="99" step="0.5" value="0" /></div>
+          <div><label for="precioManualInput">Probar otro precio de venta ($)</label><input type="number" id="precioManualInput" min="0" step="50" placeholder="Opcional" /></div>
+        </div>
+      </details>
+    </section>
 
-        <div style="overflow-x:auto;">
-          <table>
-            <thead>
-              <tr>
-                <th>Insumo / Envase</th>
-                <th>Precio ($)</th>
-                <th>Cantidad</th>
-                <th>Unidad</th>
-                <th class="num">Unitario</th>
-                <th>Acción</th>
-              </tr>
-            </thead>
-            <tbody id="insumosMasterBody"></tbody>
-          </table>
+    <section id="tab-resultado" class="panel">
+      <div class="card">
+        <p class="sub" id="resultadoReceta"></p>
+        <div class="hero"><div class="hero-label">Precio sugerido por unidad</div><div class="hero-val" id="kpiPrecioSugerido">$0</div></div>
+        <div class="hero"><div class="hero-label">Ganancia por unidad</div><div class="hero-val small" id="kpiGananciaUnidad">$0</div></div>
+        <p class="note" id="resultadoNota"></p>
+        <div class="alert" id="alertaPorcentaje">La suma de comisión y margen debe ser menor a 100%. Bajá el margen en la pestaña Receta.</div>
+        <div class="kpi" id="simuladorBox" style="display:none; border-color: var(--accent-bright);">
+          <div class="kpi-label">Con tu precio de prueba</div>
+          <div id="simuladorDetalle" style="font-size:0.88rem; margin-top:6px; line-height:1.45;"></div>
         </div>
+      </div>
+      <div class="card">
+        <h2>Detalle de la tanda</h2>
+        <div class="kv"><span>Total de insumos</span><strong id="kpiTotalInsumos">$0</strong></div>
+        <div class="kv"><span>Costo por unidad</span><strong id="kpiCostoUnitario">$0</strong></div>
+        <div class="kv"><span>Ganancia por tanda</span><strong id="kpiGananciaTanda">$0</strong></div>
+      </div>
+      <div class="card">
+        <h2>Compartir</h2>
+        <div class="actions" style="margin:0 0 12px;">
+          <button type="button" class="btn btn-primary" id="copiarResumenBtn">Copiar resumen para WhatsApp</button>
+          <span class="badge-ok" id="copiadoMsg"></span>
+        </div>
+        <textarea id="resumenTexto" rows="8" readonly style="font-size:0.82rem; color:var(--text);"></textarea>
       </div>
     </section>
 
     <section id="tab-respaldo" class="panel">
-      <div class="grid-2">
-        <div class="card">
-          <h2>Marca y Respaldos</h2>
-          <p class="sub">Ajustá el título y descargá backups en JSON o planillas CSV.</p>
-
-          <div class="row">
-            <div>
-              <label for="marcaNombreInput">Nombre del establecimiento</label>
-              <input type="text" id="marcaNombreInput" />
-            </div>
-            <div>
-              <label for="marcaSubInput">Subtítulo / sucursales</label>
-              <input type="text" id="marcaSubInput" />
-            </div>
-          </div>
-
-          <div class="actions" style="margin-bottom:14px;">
-            <button type="button" class="btn btn-primary" id="guardarMarcaBtn">Guardar marca</button>
-          </div>
-
-          <div class="actions">
-            <button type="button" class="btn btn-ok" id="exportarJsonBtn">Descargar JSON</button>
-            <button type="button" class="btn" id="importarJsonBtn">Importar JSON</button>
-            <input type="file" id="importarJsonFile" accept=".json,application/json" style="display:none;" />
-            <button type="button" class="btn" id="exportarCsvBtn">Exportar CSV</button>
-          </div>
-          <p id="respaldoEstado" class="badge-ok" style="margin-top:10px;"></p>
+      <button type="button" class="btn" id="volverBtn" style="margin-bottom:12px;">&larr; Volver</button>
+      <div class="card">
+        <h2>Marca</h2>
+        <div class="field"><label for="marcaNombreInput">Nombre del establecimiento</label><input type="text" id="marcaNombreInput" /></div>
+        <div class="field"><label for="marcaSubInput">Subtítulo o sucursales</label><input type="text" id="marcaSubInput" /></div>
+        <button type="button" class="btn btn-primary" id="guardarMarcaBtn">Guardar marca</button>
+      </div>
+      <div class="card">
+        <h2>Copia de seguridad</h2>
+        <div class="actions">
+          <button type="button" class="btn btn-ok" id="exportarJsonBtn">Descargar JSON</button>
+          <button type="button" class="btn" id="importarJsonBtn">Importar JSON</button>
+          <input type="file" id="importarJsonFile" accept=".json,application/json" style="display:none;" />
+          <button type="button" class="btn" id="exportarCsvBtn">Exportar CSV</button>
         </div>
-
-        <div class="card">
-          <h2>Instalar como App (PWA)</h2>
-          <p class="sub">Subí <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code> y <code>icon-512.png</code> a la raíz de GitHub Pages.</p>
-
-          <div class="actions" style="margin-bottom:10px;">
-            <button type="button" class="btn btn-primary" id="instalarPwaBtn">Instalar app en este dispositivo</button>
-          </div>
-          <p id="pwaEstado" style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;"></p>
-
-          <ul style="padding-left:18px; color:var(--muted); font-size:0.86rem; line-height:1.6; margin:0;">
-            <li>Mantené desactivado <strong>Sitio para computadora</strong> en Chrome.</li>
-            <li>En Android (Chrome): abrí la URL HTTPS, tocá los tres puntos (<code>⋮</code>) y elegí <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.</li>
-            <li>Si ya tenías una instalación vieja, borrala y volvé a instalar desde la pestaña normal del navegador.</li>
-          </ul>
-        </div>
+        <p id="respaldoEstado" class="badge-ok" style="margin:10px 0 0;"></p>
+      </div>
+      <div class="card">
+        <h2>Instalar como app</h2>
+        <div class="actions" style="margin:0 0 10px;"><button type="button" class="btn btn-primary" id="instalarPwaBtn">Instalar app en este dispositivo</button></div>
+        <p id="pwaEstado" style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;"></p>
+        <ul style="padding-left:18px; color:var(--muted); font-size:0.86rem; line-height:1.6; margin:0;">
+          <li>Mantené desactivado <strong>Sitio para computadora</strong> en Chrome.</li>
+          <li>En Android (Chrome): abrí la URL HTTPS, tocá los tres puntos (&#8942;) y elegí <strong>Instalar aplicación</strong> o <strong>Agregar a la pantalla principal</strong>.</li>
+          <li>Si ya tenías una instalación vieja, borrala y volvé a instalar desde la pestaña normal del navegador.</li>
+          <li>Para publicarla: subí <code>index.html</code>, <code>manifest.json</code>, <code>sw.js</code>, <code>icon-192.png</code> y <code>icon-512.png</code> a la raíz de GitHub Pages.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h2>Datos de ejemplo</h2>
+        <p class="sub">Borra tus cambios y vuelve a cargar los insumos y recetas de ejemplo.</p>
+        <button type="button" class="btn btn-danger" id="restaurarDemoBtn">Restaurar ejemplo Caramel</button>
       </div>
     </section>
+  </div>
+
+  <div class="dock">
+    <button type="button" class="live-bar" id="liveBar" aria-label="Ver resultado completo">
+      <div><span>Precio sugerido</span><strong id="miniPrecio">$0</strong></div>
+      <div><span>Ganancia por unidad</span><strong id="miniGanancia">$0</strong></div>
+      <div><span>Ver resultado &rsaquo;</span></div>
+    </button>
+    <nav class="tabs" id="mainTabs">
+      <button type="button" class="tab-btn" data-tab="insumos">Insumos</button>
+      <button type="button" class="tab-btn active" data-tab="recetas">Receta</button>
+      <button type="button" class="tab-btn" data-tab="resultado">Resultado</button>
+    </nav>
   </div>
 
   <script>
@@ -454,15 +402,39 @@
         insumos: [
           { id: 'harina_0000', nombre: 'Harina 0000', precio: 1100, cantidad: 1000, unidad: 'g' },
           { id: 'harina_integral', nombre: 'Harina integral', precio: 1350, cantidad: 1000, unidad: 'g' },
-          { id: 'huevos', nombre: 'Huevos frescos', precio: 4500, cantidad: 12, unidad: 'un' },
+          { id: 'huevos', nombre: 'Huevos frescos', precio: 4200, cantidad: 12, unidad: 'un' },
           { id: 'ricota', nombre: 'Ricota fresca', precio: 4200, cantidad: 1000, unidad: 'g' },
           { id: 'espinaca', nombre: 'Espinaca limpia', precio: 2400, cantidad: 1000, unidad: 'g' },
           { id: 'jamon_cocido', nombre: 'Jamón cocido', precio: 9500, cantidad: 1000, unidad: 'g' },
           { id: 'muzzarella', nombre: 'Queso muzzarella', precio: 8800, cantidad: 1000, unidad: 'g' },
           { id: 'papa', nombre: 'Papa para ñoquis', precio: 950, cantidad: 1000, unidad: 'g' },
-          { id: 'bandeja_pasta', nombre: 'Bandeja para pasta (x100)', precio: 24000, cantidad: 100, unidad: 'un' }
+          { id: 'bandeja_pasta', nombre: 'Bandeja para pasta (x100)', precio: 24000, cantidad: 100, unidad: 'un' },
+          { id: 'azucar', nombre: 'Azúcar', precio: 1800, cantidad: 1000, unidad: 'g' },
+          { id: 'crema_leche', nombre: 'Crema de leche', precio: 9000, cantidad: 1000, unidad: 'ml' },
+          { id: 'casancrem', nombre: 'Casancrem', precio: 12000, cantidad: 1000, unidad: 'g' },
+          { id: 'cafe_coniac', nombre: 'Café al coñac (porción)', precio: 1500, cantidad: 1, unidad: 'un' },
+          { id: 'gelatina_sin_sabor', nombre: 'Gelatina sin sabor (sobre 25 g)', precio: 2000, cantidad: 25, unidad: 'g' },
+          { id: 'pote_postre', nombre: 'Potes para postre (x100)', precio: 28000, cantidad: 100, unidad: 'un' }
         ],
         recetas: [
+          {
+            id: 'tiramisu',
+            nombre: 'Tiramisú (15 potes)',
+            unidades: 15,
+            envaseInsumoId: 'pote_postre',
+            envaseUnitarioManual: 280,
+            comision: 0,
+            margenDeseado: 45,
+            precioManual: '',
+            ingredientes: [
+              { insumoId: 'huevos', cantidad: 10 },
+              { insumoId: 'azucar', cantidad: 500 },
+              { insumoId: 'crema_leche', cantidad: 1000 },
+              { insumoId: 'casancrem', cantidad: 1000 },
+              { insumoId: 'cafe_coniac', cantidad: 1 },
+              { insumoId: 'gelatina_sin_sabor', cantidad: 10 }
+            ]
+          },
           {
             id: 'ravioles_verdura',
             nombre: 'Ravioles Ricota y Espinaca (10 bandejas)',
@@ -509,7 +481,7 @@
             ]
           }
         ],
-        recetaActivaId: 'ravioles_verdura'
+        recetaActivaId: 'tiramisu'
       };
 
       function cloneDefault() {
@@ -564,7 +536,11 @@
         return state.recetas.find(function (r) { return r.id === state.recetaActivaId; }) || state.recetas[0];
       }
 
+      let ultimaPestana = 'recetas';
       function activarPestana(tabId) {
+        if (tabId !== 'respaldo') ultimaPestana = tabId;
+        document.getElementById('liveBar').style.display = tabId === 'recetas' ? 'flex' : 'none';
+        window.scrollTo(0, 0);
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
         });
@@ -578,6 +554,10 @@
         if (!btn) return;
         activarPestana(btn.getAttribute('data-tab'));
       });
+
+      document.getElementById('menuBtn').addEventListener('click', function () { activarPestana('respaldo'); });
+      document.getElementById('volverBtn').addEventListener('click', function () { activarPestana(ultimaPestana); });
+      document.getElementById('liveBar').addEventListener('click', function () { activarPestana('resultado'); });
 
       function renderMarca() {
         document.getElementById('brandTitleDisplay').textContent = state.marca.nombre || 'Pastas Caramel';
@@ -636,7 +616,7 @@
             saveState();
             renderRecetaForm();
           });
-          tdSel.appendChild(select);
+          tdSel.className = 'span2'; tdSel.setAttribute('data-label', 'Insumo'); tdSel.appendChild(select);
 
           const tdCant = document.createElement('td');
           const inputCant = document.createElement('input');
@@ -649,11 +629,11 @@
             saveState();
             recalcularTodo();
           });
-          tdCant.appendChild(inputCant);
+          tdCant.setAttribute('data-label', 'Cantidad'); tdCant.appendChild(inputCant);
 
           const tdSub = document.createElement('td');
           tdSub.className = 'num ing-subtotal';
-          tdSub.setAttribute('data-idx', String(idx));
+          tdSub.setAttribute('data-idx', String(idx)); tdSub.setAttribute('data-label', 'Subtotal');
           tdSub.textContent = fmtMoney(subtotal);
 
           const tdDel = document.createElement('td');
@@ -666,7 +646,7 @@
             saveState();
             renderRecetaForm();
           });
-          tdDel.appendChild(delBtn);
+          tdDel.className = 'span2 end'; tdDel.appendChild(delBtn);
 
           tr.appendChild(tdSel);
           tr.appendChild(tdCant);
@@ -741,6 +721,10 @@
         }
 
         const nombreReceta = document.getElementById('recetaNombre').value.trim() || receta.nombre;
+        document.getElementById('miniPrecio').textContent = document.getElementById('kpiPrecioSugerido').textContent;
+        document.getElementById('miniGanancia').textContent = document.getElementById('kpiGananciaUnidad').textContent;
+        document.getElementById('resultadoReceta').textContent = nombreReceta + ' (' + unidades + ' un. por tanda)';
+        document.getElementById('resultadoNota').textContent = 'Calculado con margen de ' + margen + '%, envase de ' + fmtMoney(envaseUnit) + ' por unidad y comisión de ' + comision + '%.';
         const lines = [
           state.marca.nombre,
           'Producto: ' + nombreReceta + ' (' + unidades + ' un.)',
@@ -795,7 +779,7 @@
             saveState();
             renderRecetaForm();
           });
-          tdNom.appendChild(inpNom);
+          tdNom.className = 'span2'; tdNom.setAttribute('data-label', 'Insumo o envase'); tdNom.appendChild(inpNom);
 
           const tdPre = document.createElement('td');
           const inpPre = document.createElement('input');
@@ -809,7 +793,7 @@
             renderInsumosMaster();
             renderRecetaForm();
           });
-          tdPre.appendChild(inpPre);
+          tdPre.setAttribute('data-label', 'Precio de compra ($)'); tdPre.appendChild(inpPre);
 
           const tdCan = document.createElement('td');
           const inpCan = document.createElement('input');
@@ -823,7 +807,7 @@
             renderInsumosMaster();
             renderRecetaForm();
           });
-          tdCan.appendChild(inpCan);
+          tdCan.setAttribute('data-label', 'Cantidad del paquete'); tdCan.appendChild(inpCan);
 
           const tdUni = document.createElement('td');
           const selUni = document.createElement('select');
@@ -839,10 +823,10 @@
             saveState();
             renderRecetaForm();
           });
-          tdUni.appendChild(selUni);
+          tdUni.setAttribute('data-label', 'Unidad'); tdUni.appendChild(selUni);
 
           const tdUnitCost = document.createElement('td');
-          tdUnitCost.className = 'num';
+          tdUnitCost.className = 'num'; tdUnitCost.setAttribute('data-label', 'Costo por unidad');
           tdUnitCost.textContent = fmtMoney(costoUnitarioInsumo(ins)) + '/' + ins.unidad;
 
           const tdAct = document.createElement('td');
@@ -857,7 +841,7 @@
             renderInsumosMaster();
             renderRecetaForm();
           });
-          tdAct.appendChild(btnDel);
+          tdAct.className = 'span2 end'; tdAct.appendChild(btnDel);
 
           tr.appendChild(tdNom);
           tr.appendChild(tdPre);
@@ -1125,6 +1109,7 @@
       renderMarca();
       renderInsumosMaster();
       renderRecetaForm();
+      activarPestana('recetas');
     })();
   </script>
 </body>
