@@ -431,7 +431,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = 'pastas_caramel_costos_v1';
+      const STORAGE_KEY = 'pastas_caramel_costos_v2';
 
       const DEFAULT_STATE = {
         marca: {
@@ -554,4 +554,537 @@
         document.querySelectorAll('.tab-btn').forEach(function (btn) {
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
         });
-        document.
+        document.querySelectorAll('.panel').forEach(function (panel) {
+          panel.classList.toggle('active', panel.id === 'tab-' + tabId);
+        });
+      }
+
+      document.getElementById('mainTabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('.tab-btn');
+        if (!btn) return;
+        activarPestana(btn.getAttribute('data-tab'));
+      });
+
+      function renderMarca() {
+        document.getElementById('brandTitleDisplay').textContent = state.marca.nombre || 'Pastas Caramel';
+        document.getElementById('brandSubDisplay').textContent = state.marca.subtitulo || '';
+        document.getElementById('marcaNombreInput').value = state.marca.nombre || '';
+        document.getElementById('marcaSubInput').value = state.marca.subtitulo || '';
+      }
+
+      function renderRecetaSelector() {
+        const sel = document.getElementById('recetaSelect');
+        sel.innerHTML = '';
+        const activa = getRecetaActiva();
+        state.recetas.forEach(function (r) {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = r.nombre;
+          if (r.id === activa.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function renderEnvaseSelector(receta) {
+        const sel = document.getElementById('envaseInsumoSelect');
+        sel.innerHTML = '<option value="">-- Carga manual por unidad --</option>';
+        state.insumos.forEach(function (ins) {
+          const opt = document.createElement('option');
+          opt.value = ins.id;
+          opt.textContent = ins.nombre + ' (' + fmtMoney(costoUnitarioInsumo(ins)) + '/' + ins.unidad + ')';
+          if (receta.envaseInsumoId === ins.id) opt.selected = true;
+          sel.appendChild(opt);
+        });
+      }
+
+      function renderIngredientesTable(receta) {
+        const tbody = document.getElementById('ingredientesBody');
+        tbody.innerHTML = '';
+
+        receta.ingredientes.forEach(function (ing, idx) {
+          const ins = getInsumoById(ing.insumoId) || state.insumos[0];
+          if (ins && ing.insumoId !== ins.id) ing.insumoId = ins.id;
+          const subtotal = costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
+
+          const tr = document.createElement('tr');
+
+          const tdSel = document.createElement('td');
+          const select = document.createElement('select');
+          state.insumos.forEach(function (item) {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.nombre + ' (' + item.unidad + ')';
+            if (ins && item.id === ins.id) opt.selected = true;
+            select.appendChild(opt);
+          });
+          select.addEventListener('change', function () {
+            ing.insumoId = select.value;
+            saveState();
+            renderRecetaForm();
+          });
+          tdSel.appendChild(select);
+
+          const tdCant = document.createElement('td');
+          const inputCant = document.createElement('input');
+          inputCant.type = 'number';
+          inputCant.min = '0';
+          inputCant.step = 'any';
+          inputCant.value = ing.cantidad;
+          inputCant.addEventListener('input', function () {
+            ing.cantidad = parseFloat(inputCant.value) || 0;
+            saveState();
+            recalcularTodo();
+          });
+          tdCant.appendChild(inputCant);
+
+          const tdSub = document.createElement('td');
+          tdSub.className = 'num ing-subtotal';
+          tdSub.setAttribute('data-idx', String(idx));
+          tdSub.textContent = fmtMoney(subtotal);
+
+          const tdDel = document.createElement('td');
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-danger';
+          delBtn.textContent = 'Quitar';
+          delBtn.addEventListener('click', function () {
+            receta.ingredientes.splice(idx, 1);
+            saveState();
+            renderRecetaForm();
+          });
+          tdDel.appendChild(delBtn);
+
+          tr.appendChild(tdSel);
+          tr.appendChild(tdCant);
+          tr.appendChild(tdSub);
+          tr.appendChild(tdDel);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function recalcularTodo() {
+        const receta = getRecetaActiva();
+        const unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
+        const envaseUnit = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
+        const comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
+        const margen = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
+        const precioManualRaw = document.getElementById('precioManualInput').value;
+        const precioManual = precioManualRaw === '' ? null : Math.max(0, parseFloat(precioManualRaw) || 0);
+
+        let totalInsumos = 0;
+        receta.ingredientes.forEach(function (ing, idx) {
+          const ins = getInsumoById(ing.insumoId);
+          const sub = costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
+          totalInsumos += sub;
+          const cell = document.querySelector('.ing-subtotal[data-idx="' + idx + '"]');
+          if (cell) cell.textContent = fmtMoney(sub);
+        });
+
+        const costoInsumoUnit = totalInsumos / unidades;
+        const costoBaseUnit = costoInsumoUnit + envaseUnit;
+
+        document.getElementById('kpiTotalInsumos').textContent = fmtMoney(totalInsumos);
+        document.getElementById('kpiCostoUnitario').textContent = fmtMoney(costoBaseUnit);
+
+        const alerta = document.getElementById('alertaPorcentaje');
+        const pctTotal = comision + margen;
+
+        let precioSugerido = 0;
+        let gananciaUnidad = 0;
+        let gananciaTanda = 0;
+
+        if (pctTotal >= 100) {
+          alerta.style.display = 'block';
+          document.getElementById('kpiPrecioSugerido').textContent = '—';
+          document.getElementById('kpiGananciaUnidad').textContent = '—';
+          document.getElementById('kpiGananciaTanda').textContent = '—';
+        } else {
+          alerta.style.display = 'none';
+          precioSugerido = costoBaseUnit / (1 - pctTotal / 100);
+          const ingresoNetoUnit = precioSugerido * (1 - comision / 100);
+          gananciaUnidad = ingresoNetoUnit - costoBaseUnit;
+          gananciaTanda = gananciaUnidad * unidades;
+
+          document.getElementById('kpiPrecioSugerido').textContent = fmtMoney(precioSugerido);
+          document.getElementById('kpiGananciaUnidad').textContent = fmtMoney(gananciaUnidad);
+          document.getElementById('kpiGananciaTanda').textContent = fmtMoney(gananciaTanda);
+        }
+
+        const simBox = document.getElementById('simuladorBox');
+        const simDet = document.getElementById('simuladorDetalle');
+        if (precioManual !== null && precioManual > 0) {
+          simBox.style.display = 'block';
+          const ingresoManualNeto = precioManual * (1 - comision / 100);
+          const ganManualUnit = ingresoManualNeto - costoBaseUnit;
+          const ganManualTanda = ganManualUnit * unidades;
+          const margenRealPct = (ganManualUnit / precioManual) * 100;
+          simDet.innerHTML =
+            'Precio manual: <strong>' + fmtMoney(precioManual) + '</strong><br/>' +
+            'Margen neto real: <strong>' + margenRealPct.toFixed(1) + '%</strong><br/>' +
+            'Ganancia neta: <strong>' + fmtMoney(ganManualUnit) + '</strong> / u. (' + fmtMoney(ganManualTanda) + ' tanda)';
+        } else {
+          simBox.style.display = 'none';
+        }
+
+        const nombreReceta = document.getElementById('recetaNombre').value.trim() || receta.nombre;
+        const lines = [
+          state.marca.nombre,
+          'Producto: ' + nombreReceta + ' (' + unidades + ' un.)',
+          '• Insumos tanda: ' + fmtMoney(totalInsumos) + ' (' + fmtMoney(costoInsumoUnit) + '/u.)',
+          '• Envase unitario: ' + fmtMoney(envaseUnit),
+          '• Costo base unitario: ' + fmtMoney(costoBaseUnit)
+        ];
+        if (pctTotal < 100) {
+          lines.push('• Precio sugerido (' + margen + '% margen / ' + comision + '% com.): ' + fmtMoney(precioSugerido));
+          lines.push('• Ganancia neta: ' + fmtMoney(gananciaUnidad) + '/u. | ' + fmtMoney(gananciaTanda) + ' tanda');
+        }
+        document.getElementById('resumenTexto').value = lines.join('\n');
+      }
+
+      function renderRecetaForm() {
+        const receta = getRecetaActiva();
+        state.recetaActivaId = receta.id;
+        renderRecetaSelector();
+        renderEnvaseSelector(receta);
+
+        document.getElementById('recetaNombre').value = receta.nombre;
+        document.getElementById('recetaUnidades').value = receta.unidades;
+        document.getElementById('comisionInput').value = receta.comision;
+        document.getElementById('margenDeseadoInput').value = receta.margenDeseado;
+        document.getElementById('precioManualInput').value = receta.precioManual !== undefined ? receta.precioManual : '';
+
+        if (receta.envaseInsumoId) {
+          const insEnv = getInsumoById(receta.envaseInsumoId);
+          if (insEnv) {
+            receta.envaseUnitarioManual = Number(costoUnitarioInsumo(insEnv).toFixed(2));
+          }
+        }
+        document.getElementById('envaseUnitarioInput').value = receta.envaseUnitarioManual || 0;
+
+        renderIngredientesTable(receta);
+        recalcularTodo();
+      }
+
+      function renderInsumosMaster() {
+        const tbody = document.getElementById('insumosMasterBody');
+        tbody.innerHTML = '';
+
+        state.insumos.forEach(function (ins, idx) {
+          const tr = document.createElement('tr');
+
+          const tdNom = document.createElement('td');
+          const inpNom = document.createElement('input');
+          inpNom.type = 'text';
+          inpNom.value = ins.nombre;
+          inpNom.addEventListener('change', function () {
+            ins.nombre = inpNom.value.trim() || ins.nombre;
+            saveState();
+            renderRecetaForm();
+          });
+          tdNom.appendChild(inpNom);
+
+          const tdPre = document.createElement('td');
+          const inpPre = document.createElement('input');
+          inpPre.type = 'number';
+          inpPre.min = '0';
+          inpPre.step = 'any';
+          inpPre.value = ins.precio;
+          inpPre.addEventListener('input', function () {
+            ins.precio = parseFloat(inpPre.value) || 0;
+            saveState();
+            renderInsumosMaster();
+            renderRecetaForm();
+          });
+          tdPre.appendChild(inpPre);
+
+          const tdCan = document.createElement('td');
+          const inpCan = document.createElement('input');
+          inpCan.type = 'number';
+          inpCan.min = '0.001';
+          inpCan.step = 'any';
+          inpCan.value = ins.cantidad;
+          inpCan.addEventListener('input', function () {
+            ins.cantidad = parseFloat(inpCan.value) || 1;
+            saveState();
+            renderInsumosMaster();
+            renderRecetaForm();
+          });
+          tdCan.appendChild(inpCan);
+
+          const tdUni = document.createElement('td');
+          const selUni = document.createElement('select');
+          ['un', 'g', 'ml'].forEach(function (u) {
+            const opt = document.createElement('option');
+            opt.value = u;
+            opt.textContent = u;
+            if (ins.unidad === u) opt.selected = true;
+            selUni.appendChild(opt);
+          });
+          selUni.addEventListener('change', function () {
+            ins.unidad = selUni.value;
+            saveState();
+            renderRecetaForm();
+          });
+          tdUni.appendChild(selUni);
+
+          const tdUnitCost = document.createElement('td');
+          tdUnitCost.className = 'num';
+          tdUnitCost.textContent = fmtMoney(costoUnitarioInsumo(ins)) + '/' + ins.unidad;
+
+          const tdAct = document.createElement('td');
+          const btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-danger';
+          btnDel.textContent = 'Borrar';
+          btnDel.addEventListener('click', function () {
+            if (state.insumos.length <= 1) return;
+            state.insumos.splice(idx, 1);
+            saveState();
+            renderInsumosMaster();
+            renderRecetaForm();
+          });
+          tdAct.appendChild(btnDel);
+
+          tr.appendChild(tdNom);
+          tr.appendChild(tdPre);
+          tr.appendChild(tdCan);
+          tr.appendChild(tdUni);
+          tr.appendChild(tdUnitCost);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      document.getElementById('recetaSelect').addEventListener('change', function (e) {
+        state.recetaActivaId = e.target.value;
+        saveState();
+        renderRecetaForm();
+      });
+
+      document.getElementById('guardarRecetaBtn').addEventListener('click', function () {
+        const receta = getRecetaActiva();
+        receta.nombre = document.getElementById('recetaNombre').value.trim() || 'Receta sin nombre';
+        receta.unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
+        receta.envaseInsumoId = document.getElementById('envaseInsumoSelect').value;
+        receta.envaseUnitarioManual = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
+        receta.comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
+        receta.margenDeseado = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
+        const pm = document.getElementById('precioManualInput').value;
+        receta.precioManual = pm === '' ? '' : Math.max(0, parseFloat(pm) || 0);
+        saveState();
+        renderRecetaSelector();
+        recalcularTodo();
+        const st = document.getElementById('recetaStatus');
+        st.textContent = 'Guardado';
+        setTimeout(function () { st.textContent = 'Guardado automático'; }, 1600);
+      });
+
+      document.getElementById('nuevaRecetaBtn').addEventListener('click', function () {
+        const newId = 'receta_' + Date.now();
+        const primerInsumo = state.insumos[0] ? state.insumos[0].id : '';
+        state.recetas.push({
+          id: newId,
+          nombre: 'Nueva preparación',
+          unidades: 10,
+          envaseInsumoId: '',
+          envaseUnitarioManual: 0,
+          comision: 0,
+          margenDeseado: 45,
+          precioManual: '',
+          ingredientes: primerInsumo ? [{ insumoId: primerInsumo, cantidad: 100 }] : []
+        });
+        state.recetaActivaId = newId;
+        saveState();
+        renderRecetaForm();
+      });
+
+      document.getElementById('eliminarRecetaBtn').addEventListener('click', function () {
+        if (state.recetas.length <= 1) return;
+        const actual = getRecetaActiva();
+        state.recetas = state.recetas.filter(function (r) { return r.id !== actual.id; });
+        state.recetaActivaId = state.recetas[0].id;
+        saveState();
+        renderRecetaForm();
+      });
+
+      document.getElementById('agregarIngredienteBtn').addEventListener('click', function () {
+        const receta = getRecetaActiva();
+        const defaultIns = state.insumos[0] ? state.insumos[0].id : '';
+        receta.ingredientes.push({ insumoId: defaultIns, cantidad: 100 });
+        saveState();
+        renderIngredientesTable(receta);
+        recalcularTodo();
+      });
+
+      document.getElementById('envaseInsumoSelect').addEventListener('change', function (e) {
+        const receta = getRecetaActiva();
+        receta.envaseInsumoId = e.target.value;
+        if (e.target.value) {
+          const ins = getInsumoById(e.target.value);
+          if (ins) {
+            receta.envaseUnitarioManual = Number(costoUnitarioInsumo(ins).toFixed(2));
+            document.getElementById('envaseUnitarioInput').value = receta.envaseUnitarioManual;
+          }
+        }
+        saveState();
+        recalcularTodo();
+      });
+
+      ['recetaUnidades', 'envaseUnitarioInput', 'comisionInput', 'margenDeseadoInput', 'precioManualInput'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', function () {
+          const receta = getRecetaActiva();
+          receta.unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
+          receta.envaseUnitarioManual = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
+          receta.comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
+          receta.margenDeseado = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
+          const pm = document.getElementById('precioManualInput').value;
+          receta.precioManual = pm === '' ? '' : Math.max(0, parseFloat(pm) || 0);
+          saveState();
+          recalcularTodo();
+        });
+      });
+
+      document.getElementById('recetaNombre').addEventListener('input', function () {
+        const receta = getRecetaActiva();
+        receta.nombre = document.getElementById('recetaNombre').value;
+        saveState();
+        recalcularTodo();
+      });
+
+      document.getElementById('copiarResumenBtn').addEventListener('click', function () {
+        const ta = document.getElementById('resumenTexto');
+        ta.select();
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(ta.value).catch(function () {});
+          }
+          document.execCommand('copy');
+        } catch (e) {}
+        const msg = document.getElementById('copiadoMsg');
+        msg.textContent = 'Copiado';
+        setTimeout(function () { msg.textContent = ''; }, 1600);
+      });
+
+      document.getElementById('agregarInsumoBtn').addEventListener('click', function () {
+        const nombre = document.getElementById('nuevoInsumoNombre').value.trim();
+        const precio = parseFloat(document.getElementById('nuevoInsumoPrecio').value);
+        const cantidad = parseFloat(document.getElementById('nuevoInsumoCantidad').value);
+        const unidad = document.getElementById('nuevoInsumoUnidad').value;
+        if (!nombre || !Number.isFinite(precio) || precio < 0 || !Number.isFinite(cantidad) || cantidad <= 0) return;
+
+        state.insumos.push({
+          id: 'ins_' + Date.now(),
+          nombre: nombre,
+          precio: precio,
+          cantidad: cantidad,
+          unidad: unidad
+        });
+        document.getElementById('nuevoInsumoNombre').value = '';
+        document.getElementById('nuevoInsumoPrecio').value = '';
+        document.getElementById('nuevoInsumoCantidad').value = '';
+        saveState();
+        renderInsumosMaster();
+        renderRecetaForm();
+      });
+
+      document.getElementById('restaurarDemoBtn').addEventListener('click', function () {
+        state = cloneDefault();
+        saveState();
+        renderMarca();
+        renderInsumosMaster();
+        renderRecetaForm();
+      });
+
+      document.getElementById('guardarMarcaBtn').addEventListener('click', function () {
+        state.marca.nombre = document.getElementById('marcaNombreInput').value.trim() || 'Pastas Caramel';
+        state.marca.subtitulo = document.getElementById('marcaSubInput').value.trim();
+        saveState();
+        renderMarca();
+        recalcularTodo();
+        document.getElementById('respaldoEstado').textContent = 'Marca guardada.';
+      });
+
+      document.getElementById('exportarJsonBtn').addEventListener('click', function () {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'pastas-caramel-respaldo.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById('respaldoEstado').textContent = 'JSON descargado.';
+      });
+
+      document.getElementById('importarJsonBtn').addEventListener('click', function () {
+        document.getElementById('importarJsonFile').click();
+      });
+
+      document.getElementById('importarJsonFile').addEventListener('change', function (e) {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const imported = JSON.parse(ev.target.result);
+            if (!Array.isArray(imported.insumos) || !Array.isArray(imported.recetas) || imported.recetas.length === 0) {
+              throw new Error('Formato inválido');
+            }
+            state = {
+              ...cloneDefault(),
+              ...imported,
+              marca: { ...cloneDefault().marca, ...(imported.marca || {}) }
+            };
+            saveState();
+            renderMarca();
+            renderInsumosMaster();
+            renderRecetaForm();
+            document.getElementById('respaldoEstado').textContent = 'Respaldo restaurado.';
+          } catch (err) {
+            document.getElementById('respaldoEstado').textContent = 'Error al leer el JSON.';
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('exportarCsvBtn').addEventListener('click', function () {
+        const rows = [['Receta', 'Unidades', 'Total Insumos', 'Envase Unit', 'Costo Base Unit', 'Comision %', 'Margen %', 'Precio Sugerido']];
+        state.recetas.forEach(function (r) {
+          const u = Math.max(1, parseFloat(r.unidades) || 1);
+          const totIns = r.ingredientes.reduce(function (acc, ing) {
+            const ins = getInsumoById(ing.insumoId);
+            return acc + costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
+          }, 0);
+          const env = parseFloat(r.envaseUnitarioManual) || 0;
+          const costoBase = (totIns / u) + env;
+          const pct = (parseFloat(r.comision) || 0) + (parseFloat(r.margenDeseado) || 0);
+          const sug = pct >= 100 ? '' : (costoBase / (1 - pct / 100)).toFixed(2);
+          rows.push([
+            '"' + String(r.nombre).replace(/"/g, '""') + '"',
+            u,
+            totIns.toFixed(2),
+            env.toFixed(2),
+            costoBase.toFixed(2),
+            r.comision,
+            r.margenDeseado,
+            sug
+          ]);
+        });
+        const csv = rows.map(function (row) { return row.join(';'); }).join('\n');
+        const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'recetas-pastas-caramel.csv';
+        a.click();
+        URL.revokeObjectURL(url);
+        document.getElementById('respaldoEstado').textContent = 'CSV exportado.';
+      });
+
+      renderMarca();
+      renderInsumosMaster();
+      renderRecetaForm();
+    })();
+  </script>
+</body>
+</html>
