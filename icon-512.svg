@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <rect width="512" height="512" rx="96" fill="#0f172a"/>
+  <rect x="52" y="52" width="408" height="408" rx="72" fill="#1e293b" stroke="#38bdf8" stroke-width="10"/>
+  <text x="256" y="232" text-anchor="middle" fill="#38bdf8" font-family="Arial, sans-serif" font-size="122" font-weight="800">CM</text>
+  <text x="256" y="348" text-anchor="middle" fill="#22c55e" font-family="Arial, sans-serif" font-size="62" font-weight="700">PASTAS</text>
+</svg>
