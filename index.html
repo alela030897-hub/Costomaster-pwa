@@ -3,71 +3,80 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#0f172a" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="CostoMaster" />
-  <title>CostoMaster — Fábrica de Pastas y Postres</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/svg+xml" href="./icon-192.svg" />
-  <link rel="apple-touch-icon" href="./icon-192.svg" />
+  <meta name="theme-color" content="#7f1d1d" />
+  <title>Pastas Caramel — Costos y Márgenes</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
-      --card-2: #0b1220;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
+      --bg: #140c0d;
+      --card: #221315;
+      --card-2: #12090a;
+      --text: #fff7f7;
+      --muted: #d6b6b8;
+      --accent: #ef4444;
+      --accent-bright: #f87171;
       --ok: #22c55e;
       --warn: #f59e0b;
-      --danger: #ef4444;
-      --border: #334155;
+      --danger: #dc2626;
+      --border: #472226;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
     body {
       margin: 0;
       background: var(--bg);
       color: var(--text);
-      padding: 20px 14px 48px;
+      padding: 16px 12px 48px;
     }
     .container { max-width: 1060px; margin: 0 auto; }
     .topbar {
-      background: var(--card);
+      background: linear-gradient(135deg, #2b1114 0%, #1c0c0e 100%);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 16px 20px;
+      padding: 16px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 14px;
-      margin-bottom: 18px;
+      gap: 12px;
+      margin-bottom: 16px;
     }
-    .brand-title { font-size: 1.2rem; font-weight: 800; margin: 0; color: var(--text); }
-    .brand-sub { font-size: 0.82rem; color: var(--muted); margin: 2px 0 0; }
-    .tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+    .brand-badge {
+      display: inline-block;
+      background: var(--accent);
+      color: #ffffff;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      margin-bottom: 5px;
+    }
+    .brand-title { font-size: 1.2rem; font-weight: 800; margin: 0; }
+    .brand-sub { font-size: 0.82rem; color: var(--muted); margin: 3px 0 0; }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; width: 100%; }
     .tab-btn {
+      flex: 1 1 auto;
       background: var(--card-2);
       color: var(--muted);
       border: 1px solid var(--border);
-      padding: 9px 14px;
+      padding: 10px 12px;
       border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.88rem;
+      font-weight: 700;
+      font-size: 0.85rem;
       cursor: pointer;
+      text-align: center;
     }
     .tab-btn.active {
       background: var(--accent);
-      color: #062033;
-      border-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-bright);
     }
     .panel { display: none; }
     .panel.active { display: block; }
     .grid-2 {
       display: grid;
-      grid-template-columns: 1.25fr 0.95fr;
-      gap: 18px;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 16px;
       align-items: start;
     }
     @media (max-width: 820px) {
@@ -77,8 +86,8 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
-      margin-bottom: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
     }
     h2 { font-size: 1.05rem; margin: 0 0 6px; }
     .sub { font-size: 0.84rem; color: var(--muted); margin: 0 0 14px; }
@@ -103,18 +112,14 @@
       color: var(--text);
       font-size: 0.92rem;
     }
-    input:focus, select:focus, textarea:focus {
-      outline: 2px solid var(--accent);
-      border-color: transparent;
-    }
-    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
     th, td {
       border-bottom: 1px solid var(--border);
       padding: 8px 6px;
       text-align: left;
       vertical-align: middle;
     }
-    th { color: var(--muted); font-size: 0.76rem; font-weight: 700; text-transform: uppercase; }
+    th { color: var(--muted); font-size: 0.74rem; text-transform: uppercase; }
     .num { text-align: right; font-variant-numeric: tabular-nums; }
     .btn {
       border: 1px solid var(--border);
@@ -126,22 +131,20 @@
       font-size: 0.85rem;
       cursor: pointer;
     }
-    .btn:hover { background: #1e293b; border-color: var(--accent); }
     .btn-primary {
       background: var(--accent);
-      color: #062033;
-      border-color: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent-bright);
     }
-    .btn-primary:hover { filter: brightness(1.06); }
     .btn-ok {
       background: rgba(34, 197, 94, 0.16);
       color: #86efac;
       border-color: rgba(34, 197, 94, 0.45);
     }
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
+      background: rgba(220, 38, 38, 0.18);
       color: #fca5a5;
-      border-color: rgba(239, 68, 68, 0.4);
+      border-color: rgba(248, 113, 113, 0.45);
       padding: 6px 9px;
       font-size: 0.78rem;
     }
@@ -159,7 +162,7 @@
       padding: 12px;
     }
     .kpi-label { font-size: 0.76rem; color: var(--muted); }
-    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); margin-top: 3px; }
+    .kpi-val { font-size: 1.2rem; font-weight: 800; color: var(--accent-bright); margin-top: 3px; }
     .kpi-val.ok { color: var(--ok); }
     .alert {
       display: none;
@@ -176,32 +179,25 @@
       padding: 3px 8px;
       border-radius: 999px;
       font-size: 0.75rem;
-      background: rgba(56, 189, 248, 0.14);
-      color: #7dd3fc;
-      border: 1px solid rgba(56, 189, 248, 0.3);
+      background: rgba(239, 68, 68, 0.18);
+      color: #fecaca;
+      border: 1px solid rgba(248, 113, 113, 0.4);
     }
-    .badge-ok { color: #86efac; font-size: 0.8rem; margin-left: 8px; }
-    .guide-list {
-      margin: 8px 0 0;
-      padding-left: 18px;
-      color: var(--muted);
-      font-size: 0.86rem;
-      line-height: 1.5;
-    }
-    .guide-list li { margin-bottom: 6px; }
+    .badge-ok { color: #86efac; font-size: 0.82rem; }
   </style>
 </head>
 <body>
   <div class="container">
     <header class="topbar">
       <div>
-        <h1 class="brand-title" id="brandTitleDisplay">CostoMaster — Fábrica de Pastas y Postres</h1>
-        <p class="brand-sub" id="brandSubDisplay">Cálculo de recetas, envases, márgenes y respaldo local</p>
+        <span class="brand-badge">Edición Establecimiento</span>
+        <h1 class="brand-title" id="brandTitleDisplay">Pastas Caramel</h1>
+        <p class="brand-sub" id="brandSubDisplay">Pastas frescas desde 1986 • San Isidro y Tigre</p>
       </div>
-      <nav class="tabs">
+      <nav class="tabs" id="mainTabs">
         <button type="button" class="tab-btn active" data-tab="recetas">Recetas y Costos</button>
         <button type="button" class="tab-btn" data-tab="insumos">Lista Maestra de Insumos</button>
-        <button type="button" class="tab-btn" data-tab="respaldo">Respaldo y PWA</button>
+        <button type="button" class="tab-btn" data-tab="respaldo">Respaldo y Uso</button>
       </nav>
     </header>
 
@@ -211,7 +207,7 @@
           <div class="card">
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
               <div>
-                <h2>Receta / Producto</h2>
+                <h2>Receta / Presentación</h2>
                 <p class="sub" style="margin:0;">Elegí o guardá una preparación y ajustá cantidades o envase.</p>
               </div>
               <span class="pill" id="recetaStatus">Guardado automático</span>
@@ -224,18 +220,18 @@
               </div>
               <div>
                 <label for="recetaNombre">Nombre de la receta</label>
-                <input type="text" id="recetaNombre" placeholder="Ej: Tiramisú (15 potes)" />
+                <input type="text" id="recetaNombre" />
               </div>
               <div>
-                <label for="recetaUnidades">Unidades / porciones por tanda</label>
-                <input type="number" id="recetaUnidades" min="1" step="1" value="15" />
+                <label for="recetaUnidades">Unidades / bandejas por tanda</label>
+                <input type="number" id="recetaUnidades" min="1" step="1" value="10" />
               </div>
             </div>
 
             <div class="actions" style="margin-bottom:14px;">
-              <button type="button" class="btn btn-primary" id="guardarRecetaBtn">Guardar cambios en receta</button>
-              <button type="button" class="btn" id="nuevaRecetaBtn">Nueva receta en blanco</button>
-              <button type="button" class="btn btn-danger" id="eliminarRecetaBtn">Eliminar receta</button>
+              <button type="button" class="btn btn-primary" id="guardarRecetaBtn">Guardar cambios</button>
+              <button type="button" class="btn" id="nuevaRecetaBtn">Nueva receta</button>
+              <button type="button" class="btn btn-danger" id="eliminarRecetaBtn">Eliminar</button>
             </div>
 
             <h3 style="font-size:0.95rem; margin: 12px 0 8px;">Ingredientes de la tanda</h3>
@@ -244,9 +240,9 @@
                 <thead>
                   <tr>
                     <th style="width:42%;">Insumo maestro</th>
-                    <th style="width:20%;">Cantidad usada</th>
+                    <th style="width:22%;">Cantidad</th>
                     <th class="num" style="width:20%;">Subtotal</th>
-                    <th style="width:18%;">Acción</th>
+                    <th style="width:16%;">Acción</th>
                   </tr>
                 </thead>
                 <tbody id="ingredientesBody"></tbody>
@@ -259,8 +255,8 @@
           </div>
 
           <div class="card">
-            <h2>Envase / Bandeja / Pote y Parámetros Comerciales</h2>
-            <p class="sub">Podés elegir un envase desde la Lista Maestra o cargar el costo unitario directo.</p>
+            <h2>Envase / Bandeja y Parámetros Comerciales</h2>
+            <p class="sub">Elegí un envase de la Lista Maestra o cargá el costo unitario.</p>
 
             <div class="row">
               <div>
@@ -269,21 +265,21 @@
               </div>
               <div>
                 <label for="envaseUnitarioInput">Costo envase por unidad ($)</label>
-                <input type="number" id="envaseUnitarioInput" min="0" step="1" value="280" />
+                <input type="number" id="envaseUnitarioInput" min="0" step="1" value="0" />
               </div>
             </div>
 
             <div class="row">
               <div>
-                <label for="comisionInput">Comisión de venta / cobro (%)</label>
+                <label for="comisionInput">Comisión de venta (%)</label>
                 <input type="number" id="comisionInput" min="0" max="99" step="0.5" value="0" />
               </div>
               <div>
                 <label for="margenDeseadoInput">Margen neto deseado (%)</label>
-                <input type="number" id="margenDeseadoInput" min="0" max="99" step="1" value="40" />
+                <input type="number" id="margenDeseadoInput" min="0" max="99" step="1" value="45" />
               </div>
               <div>
-                <label for="precioManualInput">Precio venta manual / redondeado ($)</label>
+                <label for="precioManualInput">Precio venta manual ($)</label>
                 <input type="number" id="precioManualInput" min="0" step="50" placeholder="Opcional" />
               </div>
             </div>
@@ -293,7 +289,7 @@
         <div>
           <div class="card">
             <h2>Resumen de Costos y Margen</h2>
-            <p class="sub">Calculado en tiempo real según precios de la Lista Maestra.</p>
+            <p class="sub">Calculado en tiempo real según tu Lista Maestra.</p>
 
             <div class="kpi-grid">
               <div class="kpi">
@@ -301,15 +297,15 @@
                 <div class="kpi-val" id="kpiTotalInsumos">$0</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label">Costo base unitario (insumo + envase)</div>
+                <div class="kpi-label">Costo base unitario</div>
                 <div class="kpi-val" id="kpiCostoUnitario">$0</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label">Precio sugerido (margen objetivo)</div>
+                <div class="kpi-label">Precio sugerido</div>
                 <div class="kpi-val ok" id="kpiPrecioSugerido">$0</div>
               </div>
               <div class="kpi">
-                <div class="kpi-label">Ganancia neta por tanda</div>
+                <div class="kpi-label">Ganancia neta tanda</div>
                 <div class="kpi-val ok" id="kpiGananciaTanda">$0</div>
               </div>
             </div>
@@ -319,13 +315,13 @@
               <div class="kpi-val ok" id="kpiGananciaUnidad">$0</div>
             </div>
 
-            <div class="kpi" id="simuladorBox" style="display:none; border-color: var(--accent);">
-              <div class="kpi-label">Simulación con precio manual ingresado</div>
+            <div class="kpi" id="simuladorBox" style="display:none; border-color: var(--accent-bright);">
+              <div class="kpi-label">Simulación con precio manual</div>
               <div id="simuladorDetalle" style="font-size:0.88rem; margin-top:6px; line-height:1.45;"></div>
             </div>
 
             <div class="alert" id="alertaPorcentaje">
-              La suma de comisión y margen deseado debe ser menor al 100% para calcular un precio válido.
+              La suma de comisión y margen deseado debe ser menor al 100%.
             </div>
 
             <div class="actions">
@@ -333,7 +329,7 @@
               <span class="badge-ok" id="copiadoMsg"></span>
             </div>
 
-            <textarea id="resumenTexto" rows="9" readonly style="margin-top:12px; font-size:0.82rem; color:#cbd5e1;"></textarea>
+            <textarea id="resumenTexto" rows="8" readonly style="margin-top:12px; font-size:0.82rem; color:#f3d8da;"></textarea>
           </div>
         </div>
       </div>
@@ -342,34 +338,34 @@
     <section id="tab-insumos" class="panel">
       <div class="card">
         <h2>Lista Maestra de Insumos y Envases</h2>
-        <p class="sub">Si editás el precio de compra o la presentación de un insumo, todas las recetas vinculadas se recalculan automáticamente.</p>
+        <p class="sub">Si editás un precio o presentación, se actualizan los cálculos en las recetas.</p>
 
         <div class="row">
           <div>
             <label for="nuevoInsumoNombre">Nombre del insumo o envase</label>
-            <input type="text" id="nuevoInsumoNombre" placeholder="Ej: Potes descartables (caja 100)" />
+            <input type="text" id="nuevoInsumoNombre" placeholder="Ej: Bandeja pasta fresca (x100)" />
           </div>
           <div>
             <label for="nuevoInsumoPrecio">Precio de compra ($)</label>
-            <input type="number" id="nuevoInsumoPrecio" min="0" step="10" placeholder="28000" />
+            <input type="number" id="nuevoInsumoPrecio" min="0" step="10" placeholder="25000" />
           </div>
           <div>
             <label for="nuevoInsumoCantidad">Cantidad del paquete</label>
             <input type="number" id="nuevoInsumoCantidad" min="0.001" step="any" placeholder="100" />
           </div>
           <div>
-            <label for="nuevoInsumoUnidad">Unidad base</label>
+            <label for="nuevoInsumoUnidad">Unidad</label>
             <select id="nuevoInsumoUnidad">
-              <option value="un">un (unidades)</option>
-              <option value="g">g (gramos)</option>
-              <option value="ml">ml (mililitros)</option>
+              <option value="un">un</option>
+              <option value="g">g</option>
+              <option value="ml">ml</option>
             </select>
           </div>
         </div>
 
         <div class="actions" style="margin-bottom:16px;">
           <button type="button" class="btn btn-primary" id="agregarInsumoBtn">+ Agregar a Lista Maestra</button>
-          <button type="button" class="btn" id="restaurarDemoBtn">Restaurar datos iniciales de ejemplo</button>
+          <button type="button" class="btn" id="restaurarDemoBtn">Restaurar ejemplo Caramel</button>
         </div>
 
         <div style="overflow-x:auto;">
@@ -377,10 +373,10 @@
             <thead>
               <tr>
                 <th>Insumo / Envase</th>
-                <th>Precio compra ($)</th>
-                <th>Cant. paquete</th>
+                <th>Precio ($)</th>
+                <th>Cantidad</th>
                 <th>Unidad</th>
-                <th class="num">Costo unitario</th>
+                <th class="num">Unitario</th>
                 <th>Acción</th>
               </tr>
             </thead>
@@ -393,17 +389,17 @@
     <section id="tab-respaldo" class="panel">
       <div class="grid-2">
         <div class="card">
-          <h2>Marca Blanca y Copias de Seguridad</h2>
-          <p class="sub">Personalizá el nombre del negocio y descargá backups en JSON o planillas en CSV.</p>
+          <h2>Marca y Respaldos</h2>
+          <p class="sub">Ajustá el título y descargá backups en JSON o planillas CSV.</p>
 
           <div class="row">
             <div>
-              <label for="marcaNombreInput">Nombre del comercio / marca</label>
-              <input type="text" id="marcaNombreInput" placeholder="Ej: Pastas Don Luis" />
+              <label for="marcaNombreInput">Nombre del establecimiento</label>
+              <input type="text" id="marcaNombreInput" />
             </div>
             <div>
-              <label for="marcaSubInput">Subtítulo / aclaración</label>
-              <input type="text" id="marcaSubInput" placeholder="Ej: Control interno de costos y precios" />
+              <label for="marcaSubInput">Subtítulo / sucursales</label>
+              <input type="text" id="marcaSubInput" />
             </div>
           </div>
 
@@ -411,34 +407,22 @@
             <button type="button" class="btn btn-primary" id="guardarMarcaBtn">Guardar marca</button>
           </div>
 
-          <hr style="border:0; border-top:1px solid var(--border); margin:16px 0;" />
-
-          <h3 style="font-size:0.95rem; margin:0 0 8px;">Respaldo de datos (JSON) y Excel (CSV)</h3>
-          <p class="sub">Guardá un archivo JSON antes de limpiar el navegador o al cambiar de dispositivo.</p>
-
           <div class="actions">
-            <button type="button" class="btn btn-ok" id="exportarJsonBtn">Descargar respaldo (.json)</button>
-            <button type="button" class="btn" id="importarJsonBtn">Restaurar respaldo (.json)</button>
+            <button type="button" class="btn btn-ok" id="exportarJsonBtn">Descargar JSON</button>
+            <button type="button" class="btn" id="importarJsonBtn">Importar JSON</button>
             <input type="file" id="importarJsonFile" accept=".json,application/json" style="display:none;" />
-            <button type="button" class="btn" id="exportarCsvBtn">Exportar recetas (.csv)</button>
+            <button type="button" class="btn" id="exportarCsvBtn">Exportar CSV</button>
           </div>
-          <p id="respaldoEstado" class="badge-ok" style="margin-left:0; margin-top:10px; display:block;"></p>
+          <p id="respaldoEstado" class="badge-ok" style="margin-top:10px;"></p>
         </div>
 
         <div class="card">
-          <h2>Instalar como App (PWA) y Uso Offline</h2>
-          <p class="sub">Subí estos 5 archivos a una carpeta HTTPS (GitHub Pages, Netlify o Vercel) para instalarla en Android y iPhone.</p>
-
-          <div class="actions" style="margin-bottom:12px;">
-            <button type="button" class="btn btn-primary" id="instalarAppBtn">Instalar app ahora</button>
-          </div>
-          <p id="pwaEstado" style="font-size:0.84rem; color:var(--muted); margin:0 0 12px;"></p>
-
-          <ul class="guide-list">
-            <li><strong>Android (Chrome):</strong> abrí la URL HTTPS, tocá el menú de los tres puntos (<code>⋮</code>) arriba a la derecha y elegí <em>"Instalar aplicación"</em> o <em>"Agregar a la pantalla principal"</em>.</li>
-            <li><strong>iPhone (Safari):</strong> abrí la URL HTTPS en Safari, tocá el botón <em>Compartir</em> y seleccioná <em>"Agregar a inicio"</em>.</li>
-            <li><strong>PC (Chrome / Edge):</strong> usá el botón <em>"Instalar app ahora"</em> o el ícono de instalación en la barra de direcciones.</li>
-            <li><strong>Importante:</strong> para que el Service Worker y el manifest funcionen sin bloqueos, subí los 5 archivos juntos a un enlace <code>https://</code> y abrilos desde el navegador real.</li>
+          <h2>Uso en Celular</h2>
+          <p class="sub">Notas rápidas para producción y consulta en el teléfono:</p>
+          <ul style="padding-left:18px; color:var(--muted); font-size:0.86rem; line-height:1.6; margin:0;">
+            <li>Mantené desactivado <strong>Sitio para computadora</strong> en Chrome.</li>
+            <li>Si ya tenías la app instalada antes, borrala o recargá la página para ver el tema rojo de Pastas Caramel.</li>
+            <li>Guardá un respaldo JSON antes de borrar datos del navegador.</li>
           </ul>
         </div>
       </div>
@@ -446,706 +430,128 @@
   </div>
 
   <script>
-    const STORAGE_KEY = 'costomaster_pastas_postres_v1';
+    (function () {
+      const STORAGE_KEY = 'pastas_caramel_costos_v1';
 
-    const DEFAULT_STATE = {
-      marca: {
-        nombre: 'CostoMaster — Fábrica de Pastas y Postres',
-        subtitulo: 'Cálculo de recetas, envases, márgenes y respaldo local'
-      },
-      insumos: [
-        { id: 'yemas', nombre: 'Yemas de huevo', precio: 4500, cantidad: 12, unidad: 'un' },
-        { id: 'azucar', nombre: 'Azúcar común', precio: 1300, cantidad: 1000, unidad: 'g' },
-        { id: 'crema', nombre: 'Crema de leche', precio: 5200, cantidad: 1000, unidad: 'ml' },
-        { id: 'casancrem', nombre: 'Queso crema (Casancrem)', precio: 5800, cantidad: 1000, unidad: 'g' },
-        { id: 'cafe_conac', nombre: 'Café al coñac / licor', precio: 2500, cantidad: 250, unidad: 'ml' },
-        { id: 'gelatina', nombre: 'Gelatina sin sabor', precio: 1800, cantidad: 50, unidad: 'g' },
-        { id: 'potes_100', nombre: 'Potes descartables (caja 100)', precio: 28000, cantidad: 100, unidad: 'un' },
-        { id: 'harina_0000', nombre: 'Harina 0000', precio: 1100, cantidad: 1000, unidad: 'g' },
-        { id: 'jamon_cocido', nombre: 'Jamón cocido', precio: 9500, cantidad: 1000, unidad: 'g' },
-        { id: 'muzzarella', nombre: 'Queso muzzarella', precio: 8800, cantidad: 1000, unidad: 'g' },
-        { id: 'cajas_sorrentinos', nombre: 'Cajas para sorrentinos (x50)', precio: 18500, cantidad: 50, unidad: 'un' },
-        { id: 'papa_limpia', nombre: 'Papa limpia', precio: 950, cantidad: 1000, unidad: 'g' }
-      ],
-      recetas: [
-        {
-          id: 'tiramisu_15',
-          nombre: 'Tiramisú (15 potes)',
-          unidades: 15,
-          envaseInsumoId: 'potes_100',
-          envaseUnitarioManual: 280,
-          comision: 0,
-          margenDeseado: 40,
-          precioManual: '',
-          ingredientes: [
-            { insumoId: 'yemas', cantidad: 10 },
-            { insumoId: 'azucar', cantidad: 500 },
-            { insumoId: 'crema', cantidad: 1000 },
-            { insumoId: 'casancrem', cantidad: 1000 },
-            { insumoId: 'cafe_conac', cantidad: 150 },
-            { insumoId: 'gelatina', cantidad: 10 }
-          ]
+      const DEFAULT_STATE = {
+        marca: {
+          nombre: 'Pastas Caramel',
+          subtitulo: 'Pastas frescas desde 1986 • San Isidro y Tigre'
         },
-        {
-          id: 'sorrentinos_jm',
-          nombre: 'Sorrentinos Jamón y Muzza (12 cajas)',
-          unidades: 12,
-          envaseInsumoId: 'cajas_sorrentinos',
-          envaseUnitarioManual: 370,
-          comision: 0,
-          margenDeseado: 45,
-          precioManual: '',
-          ingredientes: [
-            { insumoId: 'harina_0000', cantidad: 2000 },
-            { insumoId: 'yemas', cantidad: 6 },
-            { insumoId: 'jamon_cocido', cantidad: 1200 },
-            { insumoId: 'muzzarella', cantidad: 1500 }
-          ]
-        },
-        {
-          id: 'noquis_papa',
-          nombre: 'Ñoquis de Papa (10 kg)',
-          unidades: 10,
-          envaseInsumoId: '',
-          envaseUnitarioManual: 0,
-          comision: 0,
-          margenDeseado: 45,
-          precioManual: '',
-          ingredientes: [
-            { insumoId: 'papa_limpia', cantidad: 8000 },
-            { insumoId: 'harina_0000', cantidad: 2200 },
-            { insumoId: 'yemas', cantidad: 4 }
-          ]
-        }
-      ],
-      recetaActivaId: 'tiramisu_15'
-    };
+        insumos: [
+          { id: 'harina_0000', nombre: 'Harina 0000', precio: 1100, cantidad: 1000, unidad: 'g' },
+          { id: 'harina_integral', nombre: 'Harina integral', precio: 1350, cantidad: 1000, unidad: 'g' },
+          { id: 'huevos', nombre: 'Huevos frescos', precio: 4500, cantidad: 12, unidad: 'un' },
+          { id: 'ricota', nombre: 'Ricota fresca', precio: 4200, cantidad: 1000, unidad: 'g' },
+          { id: 'espinaca', nombre: 'Espinaca limpia', precio: 2400, cantidad: 1000, unidad: 'g' },
+          { id: 'jamon_cocido', nombre: 'Jamón cocido', precio: 9500, cantidad: 1000, unidad: 'g' },
+          { id: 'muzzarella', nombre: 'Queso muzzarella', precio: 8800, cantidad: 1000, unidad: 'g' },
+          { id: 'papa', nombre: 'Papa para ñoquis', precio: 950, cantidad: 1000, unidad: 'g' },
+          { id: 'bandeja_pasta', nombre: 'Bandeja para pasta (x100)', precio: 24000, cantidad: 100, unidad: 'un' }
+        ],
+        recetas: [
+          {
+            id: 'ravioles_verdura',
+            nombre: 'Ravioles Ricota y Espinaca (10 bandejas)',
+            unidades: 10,
+            envaseInsumoId: 'bandeja_pasta',
+            envaseUnitarioManual: 240,
+            comision: 0,
+            margenDeseado: 45,
+            precioManual: '',
+            ingredientes: [
+              { insumoId: 'harina_0000', cantidad: 2500 },
+              { insumoId: 'huevos', cantidad: 8 },
+              { insumoId: 'ricota', cantidad: 2000 },
+              { insumoId: 'espinaca', cantidad: 1200 }
+            ]
+          },
+          {
+            id: 'noquis_papa_caramel',
+            nombre: 'Ñoquis de Papa (10 bandejas)',
+            unidades: 10,
+            envaseInsumoId: 'bandeja_pasta',
+            envaseUnitarioManual: 240,
+            comision: 0,
+            margenDeseado: 45,
+            precioManual: '',
+            ingredientes: [
+              { insumoId: 'papa', cantidad: 6000 },
+              { insumoId: 'harina_0000', cantidad: 1800 },
+              { insumoId: 'huevos', cantidad: 4 }
+            ]
+          },
+          {
+            id: 'fideos_integrales',
+            nombre: 'Tallarines Integrales (8 bandejas)',
+            unidades: 8,
+            envaseInsumoId: 'bandeja_pasta',
+            envaseUnitarioManual: 240,
+            comision: 0,
+            margenDeseado: 45,
+            precioManual: '',
+            ingredientes: [
+              { insumoId: 'harina_integral', cantidad: 2000 },
+              { insumoId: 'huevos', cantidad: 6 }
+            ]
+          }
+        ],
+        recetaActivaId: 'ravioles_verdura'
+      };
 
-    let state = loadState();
-    let deferredPrompt = null;
+      function cloneDefault() {
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
 
-    function cloneDefault() {
-      return JSON.parse(JSON.stringify(DEFAULT_STATE));
-    }
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return cloneDefault();
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed.insumos) || !Array.isArray(parsed.recetas) || parsed.recetas.length === 0) {
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return cloneDefault();
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.insumos) || !Array.isArray(parsed.recetas) || parsed.recetas.length === 0) {
+            return cloneDefault();
+          }
+          return {
+            ...cloneDefault(),
+            ...parsed,
+            marca: { ...cloneDefault().marca, ...(parsed.marca || {}) }
+          };
+        } catch (e) {
           return cloneDefault();
         }
-        return {
-          ...cloneDefault(),
-          ...parsed,
-          marca: { ...cloneDefault().marca, ...(parsed.marca || {}) }
-        };
-      } catch (_) {
-        return cloneDefault();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function fmtMoney(val) {
-      return new Intl.NumberFormat('es-AR', {
-        style: 'currency',
-        currency: 'ARS',
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      }).format(Number.isFinite(val) ? val : 0);
-    }
-
-    function getInsumoById(id) {
-      return state.insumos.find(i => i.id === id) || null;
-    }
-
-    function costoUnitarioInsumo(insumo) {
-      if (!insumo) return 0;
-      const cant = parseFloat(insumo.cantidad);
-      const precio = parseFloat(insumo.precio);
-      if (!cant || cant <= 0 || !Number.isFinite(precio)) return 0;
-      return precio / cant;
-    }
-
-    function getRecetaActiva() {
-      return state.recetas.find(r => r.id === state.recetaActivaId) || state.recetas[0];
-    }
-
-    function renderMarca() {
-      document.getElementById('brandTitleDisplay').textContent = state.marca.nombre || 'CostoMaster';
-      document.getElementById('brandSubDisplay').textContent = state.marca.subtitulo || '';
-      document.getElementById('marcaNombreInput').value = state.marca.nombre || '';
-      document.getElementById('marcaSubInput').value = state.marca.subtitulo || '';
-    }
-
-    function renderRecetaSelector() {
-      const sel = document.getElementById('recetaSelect');
-      sel.innerHTML = '';
-      state.recetas.forEach(r => {
-        const opt = document.createElement('option');
-        opt.value = r.id;
-        opt.textContent = r.nombre;
-        if (r.id === getRecetaActiva().id) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    function renderEnvaseSelector(receta) {
-      const sel = document.getElementById('envaseInsumoSelect');
-      sel.innerHTML = '<option value="">-- Carga manual por unidad --</option>';
-      state.insumos.forEach(ins => {
-        const opt = document.createElement('option');
-        opt.value = ins.id;
-        opt.textContent = `${ins.nombre} (${fmtMoney(costoUnitarioInsumo(ins))}/${ins.unidad})`;
-        if (receta.envaseInsumoId === ins.id) opt.selected = true;
-        sel.appendChild(opt);
-      });
-    }
-
-    function renderRecetaForm() {
-      const receta = getRecetaActiva();
-      state.recetaActivaId = receta.id;
-      renderRecetaSelector();
-      renderEnvaseSelector(receta);
-
-      document.getElementById('recetaNombre').value = receta.nombre;
-      document.getElementById('recetaUnidades').value = receta.unidades;
-      document.getElementById('comisionInput').value = receta.comision;
-      document.getElementById('margenDeseadoInput').value = receta.margenDeseado;
-      document.getElementById('precioManualInput').value = receta.precioManual ?? '';
-
-      if (receta.envaseInsumoId) {
-        const insEnv = getInsumoById(receta.envaseInsumoId);
-        if (insEnv) {
-          receta.envaseUnitarioManual = Number(costoUnitarioInsumo(insEnv).toFixed(2));
-        }
-      }
-      document.getElementById('envaseUnitarioInput').value = receta.envaseUnitarioManual ?? 0;
-
-      renderIngredientesTable(receta);
-      recalcularTodo();
-    }
-
-    function renderIngredientesTable(receta) {
-      const tbody = document.getElementById('ingredientesBody');
-      tbody.innerHTML = '';
-
-      receta.ingredientes.forEach((ing, idx) => {
-        const ins = getInsumoById(ing.insumoId) || state.insumos[0];
-        if (ins && ing.insumoId !== ins.id) ing.insumoId = ins.id;
-        const subtotal = costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
-
-        const tr = document.createElement('tr');
-
-        const tdSel = document.createElement('td');
-        const select = document.createElement('select');
-        state.insumos.forEach(item => {
-          const opt = document.createElement('option');
-          opt.value = item.id;
-          opt.textContent = `${item.nombre} (${item.unidad})`;
-          if (ins && item.id === ins.id) opt.selected = true;
-          select.appendChild(opt);
-        });
-        select.addEventListener('change', () => {
-          ing.insumoId = select.value;
-          saveState();
-          renderRecetaForm();
-        });
-        tdSel.appendChild(select);
-
-        const tdCant = document.createElement('td');
-        const inputCant = document.createElement('input');
-        inputCant.type = 'number';
-        inputCant.min = '0';
-        inputCant.step = 'any';
-        inputCant.value = ing.cantidad;
-        const unitHint = document.createElement('div');
-        unitHint.style.fontSize = '0.74rem';
-        unitHint.style.color = 'var(--muted)';
-        unitHint.style.marginTop = '3px';
-        unitHint.textContent = ins ? `Unidad: ${ins.unidad}` : '';
-        inputCant.addEventListener('input', () => {
-          ing.cantidad = parseFloat(inputCant.value) || 0;
-          saveState();
-          recalcularTodo();
-        });
-        tdCant.appendChild(inputCant);
-        tdCant.appendChild(unitHint);
-
-        const tdSub = document.createElement('td');
-        tdSub.className = 'num ing-subtotal';
-        tdSub.dataset.idx = idx;
-        tdSub.textContent = fmtMoney(subtotal);
-
-        const tdDel = document.createElement('td');
-        const delBtn = document.createElement('button');
-        delBtn.type = 'button';
-        delBtn.className = 'btn btn-danger';
-        delBtn.textContent = 'Quitar';
-        delBtn.addEventListener('click', () => {
-          receta.ingredientes.splice(idx, 1);
-          saveState();
-          renderRecetaForm();
-        });
-        tdDel.appendChild(delBtn);
-
-        tr.appendChild(tdSel);
-        tr.appendChild(tdCant);
-        tr.appendChild(tdSub);
-        tr.appendChild(tdDel);
-        tbody.appendChild(tr);
-      });
-    }
-
-    function recalcularTodo() {
-      const receta = getRecetaActiva();
-      const unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
-      const envaseUnit = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
-      const comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
-      const margen = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
-      const precioManualRaw = document.getElementById('precioManualInput').value;
-      const precioManual = precioManualRaw === '' ? null : Math.max(0, parseFloat(precioManualRaw) || 0);
-
-      let totalInsumos = 0;
-      receta.ingredientes.forEach((ing, idx) => {
-        const ins = getInsumoById(ing.insumoId);
-        const sub = costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
-        totalInsumos += sub;
-        const cell = document.querySelector(`.ing-subtotal[data-idx="${idx}"]`);
-        if (cell) cell.textContent = fmtMoney(sub);
-      });
-
-      const costoInsumoUnit = totalInsumos / unidades;
-      const costoBaseUnit = costoInsumoUnit + envaseUnit;
-
-      document.getElementById('kpiTotalInsumos').textContent = fmtMoney(totalInsumos);
-      document.getElementById('kpiCostoUnitario').textContent = fmtMoney(costoBaseUnit);
-
-      const alerta = document.getElementById('alertaPorcentaje');
-      const pctTotal = comision + margen;
-
-      let precioSugerido = 0;
-      let gananciaUnidad = 0;
-      let gananciaTanda = 0;
-
-      if (pctTotal >= 100) {
-        alerta.style.display = 'block';
-        document.getElementById('kpiPrecioSugerido').textContent = '—';
-        document.getElementById('kpiGananciaUnidad').textContent = '—';
-        document.getElementById('kpiGananciaTanda').textContent = '—';
-      } else {
-        alerta.style.display = 'none';
-        precioSugerido = costoBaseUnit / (1 - pctTotal / 100);
-        const ingresoNetoUnit = precioSugerido * (1 - comision / 100);
-        gananciaUnidad = ingresoNetoUnit - costoBaseUnit;
-        gananciaTanda = gananciaUnidad * unidades;
-
-        document.getElementById('kpiPrecioSugerido').textContent = fmtMoney(precioSugerido);
-        document.getElementById('kpiGananciaUnidad').textContent = fmtMoney(gananciaUnidad);
-        document.getElementById('kpiGananciaTanda').textContent = fmtMoney(gananciaTanda);
       }
 
-      const simBox = document.getElementById('simuladorBox');
-      const simDet = document.getElementById('simuladorDetalle');
-      if (precioManual !== null && precioManual > 0) {
-        simBox.style.display = 'block';
-        const ingresoManualNeto = precioManual * (1 - comision / 100);
-        const ganManualUnit = ingresoManualNeto - costoBaseUnit;
-        const ganManualTanda = ganManualUnit * unidades;
-        const margenRealPct = precioManual > 0 ? (ganManualUnit / precioManual) * 100 : 0;
-        simDet.innerHTML = `
-          Precio manual: <strong>${fmtMoney(precioManual)}</strong><br/>
-          Margen neto real: <strong>${margenRealPct.toFixed(1)}%</strong><br/>
-          Ganancia neta: <strong>${fmtMoney(ganManualUnit)}</strong> / u. (${fmtMoney(ganManualTanda)} por tanda)
-        `;
-      } else {
-        simBox.style.display = 'none';
-      }
+      let state = loadState();
 
-      const nombreReceta = document.getElementById('recetaNombre').value.trim() || receta.nombre;
-      const lines = [
-        `${state.marca.nombre}`,
-        `Producto: ${nombreReceta} (${unidades} un.)`,
-        `• Insumos tanda: ${fmtMoney(totalInsumos)} (${fmtMoney(costoInsumoUnit)}/u.)`,
-        `• Envase unitario: ${fmtMoney(envaseUnit)}`,
-        `• Costo base unitario: ${fmtMoney(costoBaseUnit)}`,
-        pctTotal >= 100
-          ? `• Revisar comisión + margen (supera o iguala 100%)`
-          : `• Precio sugerido (${margen}% margen / ${comision}% com.): ${fmtMoney(precioSugerido)}`,
-        pctTotal >= 100
-          ? ''
-          : `• Ganancia neta: ${fmtMoney(gananciaUnidad)}/u. | ${fmtMoney(gananciaTanda)} tanda`
-      ];
-      if (precioManual !== null && precioManual > 0) {
-        const ganManU = precioManual * (1 - comision / 100) - costoBaseUnit;
-        const mReal = (ganManU / precioManual) * 100;
-        lines.push(`• Precio manual ${fmtMoney(precioManual)} -> Margen real ${mReal.toFixed(1)}% (${fmtMoney(ganManU)}/u.)`);
-      }
-      document.getElementById('resumenTexto').value = lines.filter(Boolean).join('
-');
-    }
-
-    function renderInsumosMaster() {
-      const tbody = document.getElementById('insumosMasterBody');
-      tbody.innerHTML = '';
-
-      state.insumos.forEach((ins, idx) => {
-        const tr = document.createElement('tr');
-
-        const tdNom = document.createElement('td');
-        const inpNom = document.createElement('input');
-        inpNom.type = 'text';
-        inpNom.value = ins.nombre;
-        inpNom.addEventListener('change', () => {
-          ins.nombre = inpNom.value.trim() || ins.nombre;
-          saveState();
-          renderRecetaForm();
-        });
-        tdNom.appendChild(inpNom);
-
-        const tdPre = document.createElement('td');
-        const inpPre = document.createElement('input');
-        inpPre.type = 'number';
-        inpPre.min = '0';
-        inpPre.step = 'any';
-        inpPre.value = ins.precio;
-        inpPre.addEventListener('input', () => {
-          ins.precio = parseFloat(inpPre.value) || 0;
-          saveState();
-          renderInsumosMaster();
-          renderRecetaForm();
-        });
-        tdPre.appendChild(inpPre);
-
-        const tdCan = document.createElement('td');
-        const inpCan = document.createElement('input');
-        inpCan.type = 'number';
-        inpCan.min = '0.001';
-        inpCan.step = 'any';
-        inpCan.value = ins.cantidad;
-        inpCan.addEventListener('input', () => {
-          ins.cantidad = parseFloat(inpCan.value) || 1;
-          saveState();
-          renderInsumosMaster();
-          renderRecetaForm();
-        });
-        tdCan.appendChild(inpCan);
-
-        const tdUni = document.createElement('td');
-        const selUni = document.createElement('select');
-        ['un', 'g', 'ml'].forEach(u => {
-          const opt = document.createElement('option');
-          opt.value = u;
-          opt.textContent = u;
-          if (ins.unidad === u) opt.selected = true;
-          selUni.appendChild(opt);
-        });
-        selUni.addEventListener('change', () => {
-          ins.unidad = selUni.value;
-          saveState();
-          renderRecetaForm();
-        });
-        tdUni.appendChild(selUni);
-
-        const tdUnitCost = document.createElement('td');
-        tdUnitCost.className = 'num';
-        tdUnitCost.textContent = `${fmtMoney(costoUnitarioInsumo(ins))} / ${ins.unidad}`;
-
-        const tdAct = document.createElement('td');
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.className = 'btn btn-danger';
-        btnDel.textContent = 'Borrar';
-        btnDel.addEventListener('click', () => {
-          if (state.insumos.length <= 1) return;
-          state.insumos.splice(idx, 1);
-          saveState();
-          renderInsumosMaster();
-          renderRecetaForm();
-        });
-        tdAct.appendChild(btnDel);
-
-        tr.appendChild(tdNom);
-        tr.appendChild(tdPre);
-        tr.appendChild(tdCan);
-        tr.appendChild(tdUni);
-        tr.appendChild(tdUnitCost);
-        tr.appendChild(tdAct);
-        tbody.appendChild(tr);
-      });
-    }
-
-    document.querySelectorAll('.tab-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        btn.classList.add('active');
-        document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
-      });
-    });
-
-    document.getElementById('recetaSelect').addEventListener('change', e => {
-      state.recetaActivaId = e.target.value;
-      saveState();
-      renderRecetaForm();
-    });
-
-    document.getElementById('guardarRecetaBtn').addEventListener('click', () => {
-      const receta = getRecetaActiva();
-      receta.nombre = document.getElementById('recetaNombre').value.trim() || 'Receta sin nombre';
-      receta.unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
-      receta.envaseInsumoId = document.getElementById('envaseInsumoSelect').value;
-      receta.envaseUnitarioManual = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
-      receta.comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
-      receta.margenDeseado = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
-      const pm = document.getElementById('precioManualInput').value;
-      receta.precioManual = pm === '' ? '' : Math.max(0, parseFloat(pm) || 0);
-      saveState();
-      renderRecetaSelector();
-      recalcularTodo();
-      const st = document.getElementById('recetaStatus');
-      st.textContent = 'Receta guardada';
-      setTimeout(() => { st.textContent = 'Guardado automático'; }, 1800);
-    });
-
-    document.getElementById('nuevaRecetaBtn').addEventListener('click', () => {
-      const newId = 'receta_' + Date.now();
-      const primerInsumo = state.insumos[0]?.id || '';
-      const nueva = {
-        id: newId,
-        nombre: 'Nueva preparación',
-        unidades: 10,
-        envaseInsumoId: '',
-        envaseUnitarioManual: 0,
-        comision: 0,
-        margenDeseado: 40,
-        precioManual: '',
-        ingredientes: primerInsumo ? [{ insumoId: primerInsumo, cantidad: 100 }] : []
-      };
-      state.recetas.push(nueva);
-      state.recetaActivaId = newId;
-      saveState();
-      renderRecetaForm();
-    });
-
-    document.getElementById('eliminarRecetaBtn').addEventListener('click', () => {
-      if (state.recetas.length <= 1) return;
-      const actual = getRecetaActiva();
-      state.recetas = state.recetas.filter(r => r.id !== actual.id);
-      state.recetaActivaId = state.recetas[0].id;
-      saveState();
-      renderRecetaForm();
-    });
-
-    document.getElementById('agregarIngredienteBtn').addEventListener('click', () => {
-      const receta = getRecetaActiva();
-      const defaultIns = state.insumos[0]?.id || '';
-      receta.ingredientes.push({ insumoId: defaultIns, cantidad: 100 });
-      saveState();
-      renderIngredientesTable(receta);
-      recalcularTodo();
-    });
-
-    document.getElementById('envaseInsumoSelect').addEventListener('change', e => {
-      const receta = getRecetaActiva();
-      receta.envaseInsumoId = e.target.value;
-      if (e.target.value) {
-        const ins = getInsumoById(e.target.value);
-        if (ins) {
-          receta.envaseUnitarioManual = Number(costoUnitarioInsumo(ins).toFixed(2));
-          document.getElementById('envaseUnitarioInput').value = receta.envaseUnitarioManual;
-        }
-      }
-      saveState();
-      recalcularTodo();
-    });
-
-    ['recetaUnidades', 'envaseUnitarioInput', 'comisionInput', 'margenDeseadoInput', 'precioManualInput'].forEach(id => {
-      document.getElementById(id).addEventListener('input', () => {
-        const receta = getRecetaActiva();
-        receta.unidades = Math.max(1, parseFloat(document.getElementById('recetaUnidades').value) || 1);
-        receta.envaseUnitarioManual = Math.max(0, parseFloat(document.getElementById('envaseUnitarioInput').value) || 0);
-        receta.comision = Math.max(0, parseFloat(document.getElementById('comisionInput').value) || 0);
-        receta.margenDeseado = Math.max(0, parseFloat(document.getElementById('margenDeseadoInput').value) || 0);
-        const pm = document.getElementById('precioManualInput').value;
-        receta.precioManual = pm === '' ? '' : Math.max(0, parseFloat(pm) || 0);
-        saveState();
-        recalcularTodo();
-      });
-    });
-
-    document.getElementById('recetaNombre').addEventListener('input', () => {
-      const receta = getRecetaActiva();
-      receta.nombre = document.getElementById('recetaNombre').value;
-      saveState();
-      recalcularTodo();
-    });
-
-    document.getElementById('copiarResumenBtn').addEventListener('click', async () => {
-      const texto = document.getElementById('resumenTexto').value;
-      try {
-        await navigator.clipboard.writeText(texto);
-      } catch (_) {
-        const ta = document.getElementById('resumenTexto');
-        ta.select();
-        document.execCommand('copy');
-      }
-      const msg = document.getElementById('copiadoMsg');
-      msg.textContent = 'Copiado al portapapeles';
-      setTimeout(() => { msg.textContent = ''; }, 1800);
-    });
-
-    document.getElementById('agregarInsumoBtn').addEventListener('click', () => {
-      const nombre = document.getElementById('nuevoInsumoNombre').value.trim();
-      const precio = parseFloat(document.getElementById('nuevoInsumoPrecio').value);
-      const cantidad = parseFloat(document.getElementById('nuevoInsumoCantidad').value);
-      const unidad = document.getElementById('nuevoInsumoUnidad').value;
-
-      if (!nombre || !Number.isFinite(precio) || precio < 0 || !Number.isFinite(cantidad) || cantidad <= 0) return;
-
-      state.insumos.push({
-        id: 'ins_' + Date.now(),
-        nombre,
-        precio,
-        cantidad,
-        unidad
-      });
-      document.getElementById('nuevoInsumoNombre').value = '';
-      document.getElementById('nuevoInsumoPrecio').value = '';
-      document.getElementById('nuevoInsumoCantidad').value = '';
-      saveState();
-      renderInsumosMaster();
-      renderRecetaForm();
-    });
-
-    document.getElementById('restaurarDemoBtn').addEventListener('click', () => {
-      state = cloneDefault();
-      saveState();
-      renderMarca();
-      renderInsumosMaster();
-      renderRecetaForm();
-    });
-
-    document.getElementById('guardarMarcaBtn').addEventListener('click', () => {
-      state.marca.nombre = document.getElementById('marcaNombreInput').value.trim() || 'CostoMaster';
-      state.marca.subtitulo = document.getElementById('marcaSubInput').value.trim();
-      saveState();
-      renderMarca();
-      recalcularTodo();
-      document.getElementById('respaldoEstado').textContent = 'Datos de marca actualizados.';
-    });
-
-    document.getElementById('exportarJsonBtn').addEventListener('click', () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'costomaster-respaldo.json';
-      a.click();
-      URL.revokeObjectURL(url);
-      document.getElementById('respaldoEstado').textContent = 'Respaldo JSON descargado.';
-    });
-
-    document.getElementById('importarJsonBtn').addEventListener('click', () => {
-      document.getElementById('importarJsonFile').click();
-    });
-
-    document.getElementById('importarJsonFile').addEventListener('change', e => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
+      function saveState() {
         try {
-          const imported = JSON.parse(ev.target.result);
-          if (!Array.isArray(imported.insumos) || !Array.isArray(imported.recetas) || imported.recetas.length === 0) {
-            throw new Error('Formato inválido');
-          }
-          state = {
-            ...cloneDefault(),
-            ...imported,
-            marca: { ...cloneDefault().marca, ...(imported.marca || {}) }
-          };
-          saveState();
-          renderMarca();
-          renderInsumosMaster();
-          renderRecetaForm();
-          document.getElementById('respaldoEstado').textContent = 'Respaldo restaurado correctamente.';
-        } catch (_) {
-          document.getElementById('respaldoEstado').textContent = 'No se pudo leer el archivo JSON.';
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    });
-
-    document.getElementById('exportarCsvBtn').addEventListener('click', () => {
-      const rows = [['Receta', 'Unidades', 'Total Insumos ($)', 'Envase Unit ($)', 'Costo Base Unit ($)', 'Comision (%)', 'Margen (%)', 'Precio Sugerido ($)']];
-      state.recetas.forEach(r => {
-        const u = Math.max(1, parseFloat(r.unidades) || 1);
-        const totIns = r.ingredientes.reduce((acc, ing) => {
-          const ins = getInsumoById(ing.insumoId);
-          return acc + costoUnitarioInsumo(ins) * (parseFloat(ing.cantidad) || 0);
-        }, 0);
-        const env = parseFloat(r.envaseUnitarioManual) || 0;
-        const costoBase = (totIns / u) + env;
-        const pct = (parseFloat(r.comision) || 0) + (parseFloat(r.margenDeseado) || 0);
-        const sug = pct >= 100 ? '' : (costoBase / (1 - pct / 100)).toFixed(2);
-        rows.push([
-          `"${String(r.nombre).replace(/"/g, '""')}"`,
-          u,
-          totIns.toFixed(2),
-          env.toFixed(2),
-          costoBase.toFixed(2),
-          r.comision,
-          r.margenDeseado,
-          sug
-        ]);
-      });
-      const csv = rows.map(row => row.join(';')).join('
-');
-      const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8;' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'recetas-costomaster.csv';
-      a.click();
-      URL.revokeObjectURL(url);
-      document.getElementById('respaldoEstado').textContent = 'Planilla CSV exportada para Excel.';
-    });
-
-    if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-
-    window.addEventListener('beforeinstallprompt', e => {
-      e.preventDefault();
-      deferredPrompt = e;
-      document.getElementById('pwaEstado').textContent = 'Instalador disponible en este navegador.';
-    });
-
-    document.getElementById('instalarAppBtn').addEventListener('click', async () => {
-      const pwaMsg = document.getElementById('pwaEstado');
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const choice = await deferredPrompt.userChoice;
-        pwaMsg.textContent = choice.outcome === 'accepted'
-          ? 'Aplicación instalada en tu dispositivo.'
-          : 'Instalación cancelada; podés intentarlo cuando quieras.';
-        deferredPrompt = null;
-      } else {
-        pwaMsg.textContent = 'Si no aparece el cartel automático, subí la carpeta a HTTPS y usá "Agregar a inicio" o "Instalar aplicación" desde el menú del navegador.';
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
       }
-    });
 
-    renderMarca();
-    renderInsumosMaster();
-    renderRecetaForm();
-  </script>
-</body>
-</html>
+      function fmtMoney(val) {
+        const n = Number.isFinite(val) ? val : 0;
+        return '$' + n.toLocaleString('es-AR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getInsumoById(id) {
+        return state.insumos.find(function (i) { return i.id === id; }) || null;
+      }
+
+      function costoUnitarioInsumo(insumo) {
+        if (!insumo) return 0;
+        const cant = parseFloat(insumo.cantidad);
+        const precio = parseFloat(insumo.precio);
+        if (!cant || cant <= 0 || !Number.isFinite(precio)) return 0;
+        return precio / cant;
+      }
+
+      function getRecetaActiva() {
+        return state.recetas.find(function (r) { return r.id === state.recetaActivaId; }) || state.recetas[0];
+      }
+
+      function activarPestana(tabId) {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabId);
+        });
+        document.
